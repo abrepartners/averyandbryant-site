@@ -647,7 +647,7 @@ export default async function StudioPage({
       <ConsultCTA
         interest="studio"
         headline="Not sure which room or package fits?"
-        subhead="Podcast one-off vs. membership vs. full production day — each is a different fit. Free 30-min call to walk through your show or shoot and pick the right room."
+        subhead="Podcast one-off vs. membership vs. full production day — each is a different fit. A free call to walk through your show or shoot and pick the right room."
       />
 
       {/* ── CTA ── */}

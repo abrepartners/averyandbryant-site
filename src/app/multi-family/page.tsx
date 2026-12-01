@@ -170,7 +170,7 @@ export default function MultiFamilyPage() {
               </h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-fg-secondary">
                 Exteriors, grounds, leasing office and amenities are one part;
-                each model unit interior is the other. A free 30-minute call
+                each model unit interior is the other. A free call
                 sizes both to your property and produces the exact quote.
               </p>
             </div>
@@ -180,7 +180,7 @@ export default function MultiFamilyPage() {
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center justify-center rounded bg-crimson px-8 py-4 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)] md:justify-self-end"
             >
-              Book a free 30-min call
+              Book a free call
             </a>
           </div>
         </div>
@@ -286,7 +286,7 @@ export default function MultiFamilyPage() {
       <ConsultCTA
         interest="multi-family"
         headline="Planning a lease-up or refresh?"
-        subhead="Multi-family scope varies a lot by property size, amenity count, and timeline. A free 30-minute call right-sizes the shoot, quotes one-off photography by square footage, and covers monthly content programs."
+        subhead="Multi-family scope varies a lot by property size, amenity count, and timeline. A free call right-sizes the shoot, quotes one-off photography by square footage, and covers monthly content programs."
       />
 
       {/* ── CTA ── */}

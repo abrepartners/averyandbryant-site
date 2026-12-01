@@ -190,7 +190,7 @@ export function PackageCard({
       ) : null}
       {isCall && (
         <p className="mt-3 text-[11px] text-fg-secondary">
-          Programs are set up on a free 30-minute call, not booked online.
+          Programs are set up on a free call, not booked online.
         </p>
       )}
       {vertical && (

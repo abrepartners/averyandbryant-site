@@ -36,7 +36,7 @@ const STAGES: Stage[] = [
     name: "Plan",
     sheet: "A-101",
     headline: "Put the media on the build schedule.",
-    body: "One free 30 minute call sets the scope, the sites and the cadence. No pitch deck.",
+    body: "One free call sets the scope, the sites and the cadence. No pitch deck.",
     shot: "Nothing yet. This is the planning call.",
     offer: "call",
   },
@@ -241,7 +241,7 @@ export function ProcessFilm({
               </a>
             </div>
             <p className="mt-3 hidden text-xs text-fg-secondary md:block">
-              Free 30 minutes. No pitch deck.
+              Free call. No pitch deck.
             </p>
           </div>
         </div>
@@ -307,7 +307,7 @@ export function ProcessFilm({
                           Free
                         </span>
                         <span className="mt-1 block text-[10px] uppercase tracking-[0.2em] text-fg-secondary">
-                          30 minutes
+                          On a call
                         </span>
                       </span>
                     </a>

@@ -4,7 +4,7 @@
  * labeled as a consultation or a demo.
  *
  * Calendars (widget URL = https://api.leadconnectorhq.com/widget/booking/<id>):
- *   consult   Free Consultation, 30 min. Commercial, multi-family, builders
+ *   consult   Free Consultation. Commercial, multi-family, builders
  *             and land programs, pricing questions. ?interest=<vertical> is a
  *             deep-link prefill so the team sees context before the call.
  *   branding  Agent Branding Discovery, 30 min. Any branding conversation.
@@ -25,7 +25,7 @@ export const CALENDARS: Record<
     id: "FYjHtkIcX1ebCSfCxQVc",
     name: "Free Consultation",
     minutes: 30,
-    label: "Book a free 30-min call",
+    label: "Book a free call",
   },
   branding: {
     id: "tNt0kfl0lxd9Ijm1hecR",

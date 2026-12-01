@@ -197,7 +197,7 @@ export default function RealEstatePage() {
       <ConsultCTA
         interest="real-estate"
         headline="Not sure which package fits your listing?"
-        subhead="Book a free 30-minute call. Describe the listing and we'll tell you exactly which package fits and what it'll cost. No pitch, just a clear answer."
+        subhead="Book a free call. Describe the listing and we'll tell you exactly which package fits and what it'll cost. No pitch, just a clear answer."
       />
 
       {/* ── CTA ── */}

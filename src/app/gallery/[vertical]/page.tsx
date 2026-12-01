@@ -208,7 +208,7 @@ export default async function VerticalGalleryPage({
       <ConsultCTA
         interest={v.interest}
         headline={`Want your ${v.name} work shot like this?`}
-        subhead="Book a free 30 minute call. We'll walk through the property, what it costs, and which package fits."
+        subhead="Book a free call. We'll walk through the property, what it costs, and which package fits."
       />
 
       {/* Book + other galleries */}

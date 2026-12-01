@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CALENDARS, calendarUrlFor, type CalendarService } from "@/lib/consult";
 
-// Free Consultation calendar in GHL (30-min slots, published). Deep-linked with
+// Free Consultation calendar in GHL (published). Deep-linked with
 // ?interest=<vertical> so the team sees context before the call.
 
 type ConsultCTAProps = {
@@ -46,7 +46,7 @@ export function ConsultCTA({
               <span aria-hidden="true" className="h-px w-8 bg-amber-300" />
               <span className="text-[10px] font-medium uppercase tracking-[0.25em] text-amber-200/90">
                 {service === "consult"
-                  ? "Free 30-min consult"
+                  ? "Free consult"
                   : `Free ${cal.minutes}-min call`}
               </span>
             </div>
@@ -55,7 +55,7 @@ export function ConsultCTA({
             </h2>
             <p className="mt-4 text-base leading-relaxed text-fg-strong">
               {subhead ??
-                "Book a free 30 minute call with our team. We'll walk through what you're trying to do, what it costs, and which package actually fits. No pressure, no pitch deck."}
+                "Book a free call with our team. We'll walk through what you're trying to do, what it costs, and which package actually fits. No pressure, no pitch deck."}
             </p>
             <ul className="mt-6 grid gap-2 text-sm text-fg-secondary sm:grid-cols-2">
               <li className="flex items-start gap-2">
@@ -93,7 +93,7 @@ export function ConsultCTA({
               Or compare all services &rarr;
             </Link>
             <p className="text-xs text-fg-secondary md:text-right">
-              {`${cal.minutes} minutes on Google Meet, or call (501) 502-2925 if you'd rather talk`}
+              {`${service === "consult" ? "On Google Meet" : `${cal.minutes} minutes on Google Meet`}, or call (501) 502-2925 if you'd rather talk`}
             </p>
           </div>
         </div>

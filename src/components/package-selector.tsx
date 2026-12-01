@@ -525,7 +525,7 @@ function Result({
           expression makes the spacing impossible to collapse.
         */}
         <p className="mt-4 max-w-xl text-base text-fg-strong">
-          {`${type.subject} are scoped on a free 30-minute call, so we'll build the right package with you live. No pressure.`}
+          {`${type.subject} are scoped on a free call, so we'll build the right package with you live. No pressure.`}
         </p>
         {note && (
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-fg-secondary">
@@ -617,7 +617,7 @@ function Result({
           rel="noopener noreferrer"
           className="text-fg-secondary underline hover:text-white"
         >
-          Book a free 30-minute call.
+          Book a free call.
         </a>
       </p>
       {leadCapture && (

@@ -7,7 +7,7 @@ export const builderFaqs = [
   {
     question: "When in the build should we start?",
     answer:
-      "As early as the foundation. Build Tracker is a monthly program that documents the home from the first pour, and it is set up on a free 30 minute call. If the home is already finished, Builder Marketing System covers it in one shoot.",
+      "As early as the foundation. Build Tracker is a monthly program that documents the home from the first pour, and it is set up on a free call. If the home is already finished, Builder Marketing System covers it in one shoot.",
   },
   {
     question: "How much does builder photography cost in Arkansas?",
@@ -62,7 +62,7 @@ export function BuildersClose({ consultHref }: { consultHref: string }) {
             What is the next home on your schedule?
           </h2>
           <p className="mt-6 max-w-[46ch] text-base leading-relaxed text-fg-strong md:text-lg">
-            Bring the address and the stage. In 30 minutes you will know what
+            Bring the address and the stage. On a call you will know what
             to shoot, when, and what it costs.
           </p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">

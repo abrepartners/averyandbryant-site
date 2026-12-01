@@ -164,7 +164,7 @@ export function PackageCard({
         )}
         <p className="mt-3 min-h-[32px] text-xs leading-relaxed text-fg-secondary">
           {isCall
-            ? "Set up on a free 30 minute call. Scope, sites and cadence are yours to set."
+            ? "Set up on a free call. Scope, sites and cadence are yours to set."
             : pkg.stepUp}
         </p>
       </div>
