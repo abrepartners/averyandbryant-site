@@ -70,6 +70,10 @@ export function HeroBranding() {
               {CALENDARS.branding.label}
             </a>
           </div>
+          <p className="mt-3 text-xs leading-relaxed text-fg-secondary">
+            Headshot: paid by card when you book. Full refund if you cancel at
+            least 24 hours before. Photos within 3 business days.
+          </p>
 
           <p className="mt-10 text-[10px] uppercase tracking-[0.25em] text-fg-secondary">
             Studio sessions / team blocks / on location across Central Arkansas

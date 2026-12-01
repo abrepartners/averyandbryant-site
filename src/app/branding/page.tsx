@@ -365,8 +365,8 @@ export default function BrandingPage() {
                   Book a $95 headshot
                 </a>
                 <p className="mt-3 text-xs leading-relaxed text-fg-secondary">
-                  Opens the headshot calendar. Every open time is on a
-                  scheduled headshot day.
+                  Paid by card when you book. Full refund if you cancel at
+                  least 24 hours before. Photos within 3 business days.
                 </p>
               </div>
             </div>
@@ -462,12 +462,11 @@ export default function BrandingPage() {
               How headshot days work
             </p>
             <p className="mt-4 max-w-3xl text-sm leading-relaxed text-fg-secondary">
-              We do not shoot $95 headshots one at a time on demand. We schedule
-              headshot days: one studio block with sessions running back to
-              back. You take a time on the next open day. That batching is
-              exactly why the session costs what it costs, and it is worth
-              saying out loud rather than dressing it up. Booking for a team of
-              4 or more? It is $80 per person with a team code we give you.
+              Headshots run on scheduled headshot days: one studio block with
+              sessions back to back. Every open time on the headshot calendar
+              is on one of those days, so you pick a time and you are booked.
+              That batching is why the session is $95. Booking for a team of 4
+              or more? It is $80 per person with a team code we give you.
             </p>
           </div>
 
