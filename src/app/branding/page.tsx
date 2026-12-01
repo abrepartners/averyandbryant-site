@@ -381,7 +381,7 @@ export default function BrandingPage() {
                     key={row.key}
                     className="grid grid-cols-[96px_1fr] items-baseline gap-4 border-b border-white/5 py-3 sm:grid-cols-[120px_1fr]"
                   >
-                    <dt className="text-[10px] font-medium uppercase tracking-[0.18em] text-amber-200/80">
+                    <dt className="text-[10px] font-medium uppercase tracking-[0.18em] text-crimson-text">
                       {row.key}
                     </dt>
                     <dd className="min-w-0 text-sm text-fg-strong">
