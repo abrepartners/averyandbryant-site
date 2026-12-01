@@ -37,7 +37,7 @@ export const CALENDARS: Record<
     id: "aVdEBx1EGu91cOjXFgfb",
     name: "Headshot Session",
     minutes: 30,
-    label: "Book a headshot session",
+    label: "Book a $95 headshot",
   },
   demo: {
     id: "WVAt2apw8OvHjLQpKoZh",

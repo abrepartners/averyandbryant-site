@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import { Eyebrow } from "@/components/eyebrow";
+import { CALENDARS, calendarUrlFor } from "@/lib/consult";
 
 const chips = [
   "Headshot Session, $95",
@@ -10,10 +10,12 @@ const chips = [
   "Everything else, on a call",
 ];
 
-// The free consultation calendar, the same one the nav and the ConsultCTA use.
+// The $95 Headshot Session books itself on the Headshot Session calendar, so
+// the main button goes straight there. Everything bigger starts on the Agent
+// Branding Discovery call, the same calendar the rest of /branding uses.
 // /book is the listing media order form and is the wrong door for a session.
-const CONSULT_URL =
-  "https://api.leadconnectorhq.com/widget/booking/FYjHtkIcX1ebCSfCxQVc?interest=branding";
+const HEADSHOT_URL = calendarUrlFor("headshot");
+const DISCOVERY_URL = calendarUrlFor("branding");
 
 export function HeroBranding() {
   return (
@@ -52,20 +54,26 @@ export function HeroBranding() {
 
           <div className="mt-10 flex flex-col gap-4 sm:flex-row">
             <a
-              href={CONSULT_URL}
+              href={HEADSHOT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded bg-crimson px-8 py-3.5 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded bg-crimson px-8 py-3.5 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)]"
             >
-              Get on the calendar
+              Book a $95 headshot
             </a>
-            <Link
-              href="#what-we-do"
-              className="inline-flex items-center justify-center rounded border border-white/20 px-8 py-3.5 text-[11px] uppercase tracking-[0.2em] text-fg-strong transition-all hover:border-white/40 hover:text-white"
+            <a
+              href={DISCOVERY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center justify-center rounded border border-white/20 px-8 py-3.5 text-[11px] uppercase tracking-[0.2em] text-fg-strong transition-all hover:border-white/40 hover:text-white"
             >
-              What each one is
-            </Link>
+              {CALENDARS.branding.label}
+            </a>
           </div>
+          <p className="mt-3 text-xs leading-relaxed text-fg-secondary">
+            Headshot: paid by card when you book. Full refund if you cancel at
+            least 24 hours before. Photos within 3 business days.
+          </p>
 
           <p className="mt-10 text-[10px] uppercase tracking-[0.25em] text-fg-secondary">
             Studio sessions / team blocks / on location across Central Arkansas

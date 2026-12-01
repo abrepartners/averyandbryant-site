@@ -7,13 +7,34 @@ import { GuaranteeBadge } from "@/components/pricing/guarantee-badge";
 import { brandingPackages, brandingGuarantee } from "@/lib/pricing";
 import { CALENDARS, calendarUrlFor } from "@/lib/consult";
 
-// Every CTA on this page opens the same free consultation calendar used by the
-// nav and the ConsultCTA block. /book is the listing media order form and is
-// the wrong door for a headshot, a brand session or a content day.
-// Branding conversations open the Agent Branding Discovery calendar (30 min);
-// the $95 Headshot Session books itself on the Headshot Session calendar.
+// Every headshot button on this page books the $95 Headshot Session on its own
+// calendar. Branding conversations (brand session, content days, team days)
+// open the Agent Branding Discovery calendar (30 min). /book is the listing
+// media order form and is the wrong door for a headshot, a brand session or a
+// content day.
 const CONSULT_URL = calendarUrlFor("branding");
 const HEADSHOT_URL = calendarUrlFor("headshot");
+const TEAM_EMAIL_URL =
+  "mailto:book@averyandbryant.com?subject=Team%20headshots";
+
+// The $95 offer, stated once. Approved by the owner 2026-11-30; every line
+// here is a confirmed fact, so do not add one without a new ruling.
+const headshotStack = [
+  { key: "Time", value: "30 minutes in our studio" },
+  { key: "Images", value: "5 retouched images" },
+  { key: "Where", value: "12521 Kanis Rd, Little Rock, AR 72211" },
+  { key: "When", value: "On scheduled headshot days" },
+  { key: "Payment", value: "By card when you book" },
+  {
+    key: "Cancel",
+    value: "Full refund when you cancel at least 24 hours before",
+  },
+  { key: "Delivery", value: "Within 3 business days" },
+  {
+    key: "Adjustments",
+    value: "Reply within 7 days of delivery",
+  },
+];
 
 export const metadata = {
   alternates: { canonical: "/branding" },
@@ -133,7 +154,7 @@ const consultServices = [
     whatYouGet:
       "A roster page where everybody matches, shot in one pass, so nobody on your site is three years and one haircut out of date.",
     whyTalk:
-      "It depends on headcount, whether we shoot at our studio or yours, and how much brand content you want beyond the faces. If all you need is matching headshots for 4 or more people, that is the $80 per person rate above.",
+      "It depends on headcount, whether we shoot at our studio or yours, and how much brand content you want beyond the faces. If all you need is matching headshots for 4 or more people, that is $80 per person with a team code we give you on this call.",
   },
   {
     name: "Ongoing Content",
@@ -211,9 +232,9 @@ const rooms = [
 const steps = [
   {
     number: "01",
-    title: "Pick the session or the call",
+    title: "Book the headshot, or book the call",
     description:
-      "Everything on this page starts on the same free call calendar. The two priced sessions have a fixed number, so the call is scheduling rather than quoting. Anything bigger gets scoped on the call first.",
+      "The $95 headshot books straight onto the next headshot day, paid by card when you book. The Brand Session and anything bigger start on a free discovery call, where we set the date or scope the work.",
   },
   {
     number: "02",
@@ -225,7 +246,7 @@ const steps = [
     number: "03",
     title: "You get your images",
     description:
-      "Retouched files, sized for your website, your profile and social. We confirm the delivery date with you when you book the block.",
+      "Retouched files, sized for your website, your profile and social. Headshots arrive within 3 business days. For bigger shoots we confirm the delivery date when you book.",
   },
 ];
 
@@ -249,7 +270,7 @@ const faqs = [
   {
     question: "How much is a professional headshot in Little Rock?",
     answer:
-      "A Headshot Session is $95: 30 minutes in our studio and 5 retouched images. Those sessions run on scheduled headshot days, so you take a time on the next open studio block rather than naming your own date. If 4 or more of you book the same block, it is $80 per person.",
+      "A Headshot Session is $95: 30 minutes in our studio and 5 retouched images. Those sessions run on scheduled headshot days, so you take a time on the next open studio block rather than naming your own date. You pay by card when you book. Teams of 4 or more pay $80 per person with a team code we give out: email book@averyandbryant.com or book a branding discovery call to get one.",
   },
   {
     question: "Why do headshots only run on scheduled days?",
@@ -264,7 +285,7 @@ const faqs = [
   {
     question: "How do I book one?",
     answer:
-      "Every session on this page starts on the same free call calendar. Take a time, tell us which session you want, and we put you on the next open studio block. The two priced sessions are fixed prices, so there is nothing to quote on the call.",
+      "The Headshot Session books itself: pick a time on the headshot calendar and pay by card when you book. Cancel at least 24 hours before and you get a full refund. The Brand Session and everything bigger start on a free branding discovery call, where we set your date.",
   },
   {
     question:
@@ -285,7 +306,7 @@ const faqs = [
   {
     question: "When do I get my images?",
     answer:
-      "Your retouched images are delivered after the session, and we confirm the delivery date with you when you book the block.",
+      "Headshot Session photos are delivered within 3 business days, and you can reply within 7 days of delivery for adjustments. For a brand session or a bigger shoot, we confirm the delivery date with you when you book.",
   },
   {
     question: "What if I am not happy with my photos?",
@@ -298,6 +319,106 @@ export default function BrandingPage() {
   return (
     <>
       <HeroBranding />
+
+      {/* ── THE $95 HEADSHOT, THE ONE YOU CAN BOOK RIGHT NOW ── */}
+      <section
+        id="headshot"
+        aria-label="Book a $95 headshot"
+        className="scroll-mt-24 py-20 md:py-28"
+      >
+        <div className="mx-auto max-w-[1280px] px-6 md:px-12">
+          <article className="grid min-w-0 gap-10 rounded border border-crimson/60 bg-[rgba(17,17,17,0.85)] p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] md:p-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:p-14">
+            <div className="flex min-w-0 flex-col">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="rounded-sm bg-crimson px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">
+                  Book it yourself
+                </span>
+                <span className="text-[10px] uppercase tracking-[0.25em] text-fg-secondary">
+                  No call needed
+                </span>
+              </div>
+
+              <h2 className="mt-6 font-display text-[clamp(28px,4.5vw,44px)] font-light leading-[1.05] tracking-tight text-fg">
+                Headshot Session
+              </h2>
+              <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="font-display text-[56px] font-extralight leading-none tracking-[-0.03em] text-crimson">
+                  $95
+                </span>
+                <span className="text-[11px] uppercase tracking-[0.2em] text-fg-secondary">
+                  per person
+                </span>
+              </div>
+              <p className="mt-6 max-w-md text-base leading-relaxed text-fg-strong">
+                The photo that goes on your profile, your signs and your
+                website. Pick a time on the next headshot day, pay when you
+                book, and walk in. We direct the posing.
+              </p>
+
+              <div className="mt-8 lg:mt-10">
+                <a
+                  href={HEADSHOT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded bg-crimson px-8 text-[11px] font-medium uppercase tracking-[0.2em] text-white transition-all duration-300 hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)] sm:w-auto"
+                >
+                  Book a $95 headshot
+                </a>
+                <p className="mt-3 text-xs leading-relaxed text-fg-secondary">
+                  Paid by card when you book. Full refund if you cancel at
+                  least 24 hours before. Photos within 3 business days.
+                </p>
+              </div>
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-fg-secondary">
+                What you get
+              </p>
+              <dl className="mt-4 border-t border-white/10">
+                {headshotStack.map((row) => (
+                  <div
+                    key={row.key}
+                    className="grid grid-cols-[96px_1fr] items-baseline gap-4 border-b border-white/5 py-3 sm:grid-cols-[120px_1fr]"
+                  >
+                    <dt className="text-[10px] font-medium uppercase tracking-[0.18em] text-crimson-text">
+                      {row.key}
+                    </dt>
+                    <dd className="min-w-0 text-sm text-fg-strong">
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="mt-6 rounded border border-white/10 bg-white/[0.02] p-5">
+                <p className="text-sm leading-relaxed text-fg-strong">
+                  Teams of 4 or more: $80 per person with a team code from us.
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-fg-secondary">
+                  Email{" "}
+                  <a
+                    href={TEAM_EMAIL_URL}
+                    className="text-crimson-text underline-offset-4 transition-colors hover:text-white hover:underline"
+                  >
+                    book@averyandbryant.com
+                  </a>{" "}
+                  or{" "}
+                  <a
+                    href={CONSULT_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-crimson-text underline-offset-4 transition-colors hover:text-white hover:underline"
+                  >
+                    book a branding discovery call
+                  </a>{" "}
+                  and we will set your team up.
+                </p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
 
       {/* ── THE TWO PRICES ── */}
       <section className="border-t border-white/5 py-24 md:py-32">
@@ -341,12 +462,11 @@ export default function BrandingPage() {
               How headshot days work
             </p>
             <p className="mt-4 max-w-3xl text-sm leading-relaxed text-fg-secondary">
-              We do not shoot $95 headshots one at a time on demand. We schedule
-              headshot days: one studio block with sessions running back to
-              back. You take a time on the next open day. That batching is
-              exactly why the session costs what it costs, and it is worth
-              saying out loud rather than dressing it up. Bring 4 or more people
-              into the same block and it drops to $80 each.
+              Headshots run on scheduled headshot days: one studio block with
+              sessions back to back. Every open time on the headshot calendar
+              is on one of those days, so you pick a time and you are booked.
+              That batching is why the session is $95. Booking for a team of 4
+              or more? It is $80 per person with a team code we give you.
             </p>
           </div>
 

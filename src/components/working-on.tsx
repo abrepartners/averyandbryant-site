@@ -29,6 +29,8 @@ type Job = {
   external?: boolean;
   cta?: string;
   reveals?: Reveal[];
+  /** A small second link under the card that books directly, off-site. */
+  direct?: { href: string; label: string };
 };
 
 const propertyVerticals: Reveal[] = [
@@ -84,6 +86,7 @@ const jobs: Job[] = [
     blurb: "Headshots, brand sessions, content days and team days.",
     href: "/branding",
     cta: "See the two sessions",
+    direct: { href: calendarUrlFor("headshot"), label: "Book a $95 headshot" },
   },
   {
     id: "content",
@@ -174,6 +177,31 @@ export function WorkingOn() {
               >
                 {body}
               </a>
+            );
+          }
+          if (job.direct) {
+            // Same card, plus a footer link that books without a detour. Two
+            // sibling links, never one nested inside the other.
+            return (
+              <div
+                key={job.id}
+                className="flex flex-col rounded-lg border border-white/10 bg-[rgba(17,17,17,0.5)] transition-all duration-300 hover:border-crimson/40"
+              >
+                <Link
+                  href={job.href ?? "/"}
+                  className="group flex min-h-[44px] w-full flex-1 flex-col items-start p-6 text-left"
+                >
+                  {body}
+                </Link>
+                <a
+                  href={job.direct.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center border-t border-white/10 px-6 text-[11px] uppercase tracking-[0.2em] text-fg-strong transition-colors hover:text-white"
+                >
+                  {job.direct.label}
+                </a>
+              </div>
             );
           }
           return (
