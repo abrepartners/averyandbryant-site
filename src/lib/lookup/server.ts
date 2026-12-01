@@ -12,7 +12,7 @@ import type { SoldComp } from "./comps";
 /**
  * Wires the lookup to the environment. Server only.
  *   RENTCAST_API_KEY            turns live lookups on (never sent to the browser)
- *   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   the shared counter and cache
+ *   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, LOOKUP_DB_TOKEN   the shared counter and cache
  *   LOOKUP_HASH_SALT            salt for visitor hashes
  *   RENTCAST_BILLING_DAY        day of month the RentCast plan renews (default 1)
  *   RENTCAST_LOOKUP_MODE        "sold" (1 request, default) or "sold-and-estimate" (2)
@@ -31,8 +31,9 @@ export function fakeFixture(): string | null {
 
 export function lookupStore(): LookupStore | null {
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (url && key) return new SupabaseStore(url, key);
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const token = process.env.LOOKUP_DB_TOKEN;
+  if (url && key && token) return new SupabaseStore(url, key, token);
   // On Vercel an in-memory counter would reset per instance, so the caps
   // could not hold: no shared store, no live lookups.
   const env = process.env.VERCEL_ENV;
@@ -45,7 +46,10 @@ export function lookupConfig(store: LookupStore | null): LookupConfig {
   const mode: LookupMode =
     process.env.RENTCAST_LOOKUP_MODE === "sold-and-estimate" ? "sold-and-estimate" : "sold";
   return {
-    live: Boolean(process.env.RENTCAST_API_KEY) || fakeFixture() !== null,
+    live: Boolean(
+      process.env.RENTCAST_API_KEY && process.env.SUPABASE_URL &&
+      process.env.SUPABASE_PUBLISHABLE_KEY && process.env.LOOKUP_DB_TOKEN,
+    ) || fakeFixture() !== null,
     storeReady: store !== null,
     mode,
     billingDay: Number(process.env.RENTCAST_BILLING_DAY) || 1,

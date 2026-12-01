@@ -258,21 +258,54 @@ test("billing period follows the RentCast renewal day", () => {
   assert.equal(periodKey(new Date("2026-01-03T12:00:00Z"), 10), "2025-12-10");
 });
 
-test("Supabase store sends the atomic RPCs with the service key only server side", async () => {
+test("Supabase store uses only RPCs with the publishable key and gated tokens", async () => {
   const seen = [];
+  const payload = { fetchedAt: NOW.toISOString(), comps: [] };
   const f = async (url, init) => {
     seen.push({ url, init });
-    if (url.includes("home_lookup_reserve")) return new Response(JSON.stringify([{ allowed: false, used: 45 }]), { status: 200 });
-    if (url.includes("home_lookup_visitor_hit")) return new Response("true", { status: 200 });
-    if (url.includes("home_lookup_usage_public")) return new Response(JSON.stringify([{ period: "2026-12-01", used: 12, cap: 45 }]), { status: 200 });
-    return new Response("[]", { status: 200 });
+    if (url.endsWith("home_lookup_reserve_t")) return Response.json([{ allowed: false, used: 45 }]);
+    if (url.endsWith("home_lookup_visitor_hit_t")) return Response.json(true);
+    if (url.endsWith("home_lookup_usage_public")) return Response.json([{ period: "2026-12-01", used: 12, cap: 45 }]);
+    if (url.endsWith("home_lookup_cache_get_t")) return Response.json(payload);
+    return new Response(null, { status: 204 });
   };
-  const s = new SupabaseStore("https://example.supabase.co", "service-key-test", f);
+  const s = new SupabaseStore("https://example.supabase.co/", "publishable-test", "token-test", f);
   assert.deepEqual(await s.reserve("2026-12-01", 1, 45), { allowed: false, used: 45 });
   assert.deepEqual(await s.hitVisitor(["a"], "2026-12-01", 2), { allowed: true });
+  assert.deepEqual(await s.getCache("address", NOW), payload);
+  await s.putCache(["address", "matched"], payload, NOW);
   assert.equal(await s.used("2026-12-01"), 12);
   assert.equal(await s.used("2026-11-01"), 0);
-  assert.equal(JSON.parse(seen[0].init.body).p_cap, 45);
+  assert.equal(seen.length, 7);
+  for (const { url, init } of seen) {
+    assert.match(url, /^https:\/\/example\.supabase\.co\/rest\/v1\/rpc\/home_lookup_(reserve_t|visitor_hit_t|cache_get_t|cache_put_t|usage_public)$/);
+    assert.equal(init.method, "POST");
+    assert.equal(init.headers.apikey, "publishable-test");
+    assert.equal(init.headers.Authorization, "Bearer publishable-test");
+    assert.equal(init.cache, "no-store");
+    const args = JSON.parse(init.body);
+    assert.equal(args.p_token, url.endsWith("usage_public") ? undefined : "token-test");
+  }
+  assert.deepEqual(JSON.parse(seen[0].init.body), { p_token: "token-test", p_period: "2026-12-01", p_units: 1, p_cap: 45 });
+  assert.deepEqual(JSON.parse(seen[1].init.body), { p_token: "token-test", p_keys: ["a"], p_day: "2026-12-01", p_limit: 2 });
+  assert.deepEqual(JSON.parse(seen[2].init.body), { p_token: "token-test", p_address_key: "address" });
+  for (const [i, key] of [[3, "address"], [4, "matched"]]) {
+    assert.deepEqual(JSON.parse(seen[i].init.body), { p_token: "token-test", p_address_key: key, p_payload: payload, p_fetched_at: payload.fetchedAt, p_expires_at: NOW.toISOString() });
+  }
+});
+
+test("Supabase cache miss is null", async () => {
+  const s = new SupabaseStore("https://example.supabase.co", "publishable-test", "token-test", async () => Response.json(null));
+  assert.equal(await s.getCache("missing", NOW), null);
+});
+
+test("token rejection and HTTP errors fall back to manual without exposing details", async () => {
+  for (const [status, body] of [[401, { message: "lookup token rejected" }], [200, { message: "lookup token rejected" }], [500, { message: "internal details" }]]) {
+    const s = new SupabaseStore("https://example.supabase.co", "publishable-test", "token-test", async () => Response.json(body, { status }));
+    const { d, calls } = deps(s);
+    assert.deepEqual(await runLookup(visitor(), CFG, d), { mode: "manual", reason: "not-ready", message: MESSAGES["not-ready"] });
+    assert.deepEqual(calls, { geocode: 0, sold: 0, estimate: 0 });
+  }
 });
 
 // Run after: RENTCAST_API_KEY=<dummy> npm run build, then BUNDLE_DUMMY_KEY=<dummy> npm test
@@ -290,7 +323,8 @@ test("the key never appears in any browser bundle", { skip: !existsSync(new URL(
   for (const f of files) {
     const t = readFileSync(f, "utf8");
     assert.ok(!t.includes("RENTCAST_API_KEY"), `env name in ${f}`);
-    assert.ok(!t.includes("SUPABASE_SERVICE_ROLE_KEY"), `service key name in ${f}`);
+    assert.ok(!t.includes("LOOKUP_DB_TOKEN"), `lookup token name in ${f}`);
+    assert.ok(!t.includes("SUPABASE_PUBLISHABLE_KEY"), `store config in ${f}`);
     assert.ok(!t.includes("api.rentcast.io"), `RentCast URL in ${f}`);
     if (dummy) assert.ok(!t.includes(dummy), `dummy key in ${f}`);
   }
