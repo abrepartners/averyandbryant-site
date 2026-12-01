@@ -31,6 +31,7 @@ import { QuoteLeadForm } from "@/components/quote-lead-form";
  *                          Branding Discovery calendar.
  *   Record or create       links out to The Spot (gettothespot.com).
  *   Edit or stage myself   links to Vellum with the AI Demo Call calendar.
+ *   Selling it myself      links to /fsbo (for-sale-by-owner homeowners).
  *
  * Consult routes go to real GHL calendars, never to /book: /book is the shoot
  * order form.
@@ -143,7 +144,7 @@ const BRANDING: TypeOption = {
 };
 
 type Job = {
-  id: "property" | "brand" | "content" | "edit";
+  id: "property" | "brand" | "content" | "edit" | "fsbo";
   title: string;
   blurb: string;
   cta: string;
@@ -174,6 +175,12 @@ const JOBS: Job[] = [
     title: "Edit or stage my photos myself",
     blurb: "Vellum edits and stages your own listing photos.",
     cta: "See Vellum",
+  },
+  {
+    id: "fsbo",
+    title: "I'm selling my home myself",
+    blurb: "Listing photos and a floor plan you can use anywhere, plus a free price calculator.",
+    cta: "See what sellers get",
   },
 ];
 
@@ -342,6 +349,13 @@ export function PackageSelector({
                   >
                     {body}
                   </a>
+                );
+              }
+              if (j.id === "fsbo") {
+                return (
+                  <Link key={j.id} href="/fsbo" className={cardBase}>
+                    {body}
+                  </Link>
                 );
               }
               return (

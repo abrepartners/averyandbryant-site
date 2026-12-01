@@ -38,6 +38,8 @@ const services = [
   { label: "Builders", href: "/builders" },
   { label: "Branding", href: "/branding" },
   { label: "Zillow Showcase", href: "/zillow-showcase" },
+  { label: "For Sale By Owner", href: "/fsbo" },
+  { label: "Home Value Calculator", href: "/home-value-calculator" },
 ];
 
 // "The Spot" points straight at www.gettothespot.com. /studio 301s off-site and the apex 308s to www, so an
