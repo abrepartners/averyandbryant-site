@@ -9,6 +9,13 @@
  * rules whenever the home's figure is known.
  */
 
+export const MIN_SALE_PRICE = 20_000;
+export const MIN_PRICE_PER_SQFT = 40;
+export const MAX_PRICE_PER_SQFT = 600;
+export const MIN_OUTLIER_HITS = 4;
+export const OUTLIER_LOW_FACTOR = 0.65;
+export const OUTLIER_HIGH_FACTOR = 1.5;
+
 export type SoldComp = {
   /** Street name only; the house number is dropped before storage. */
   street: string;
@@ -100,6 +107,8 @@ export function selectComps(p: LookupPayload, home: Home): Selection {
   const base: PickedComp[] = [];
   for (const c of p.comps) {
     if (!c.sqft || c.sqft <= 0 || !c.salePrice || c.salePrice <= 0) continue;
+    const ppsf = c.salePrice / c.sqft;
+    if (c.salePrice < MIN_SALE_PRICE || ppsf < MIN_PRICE_PER_SQFT || ppsf > MAX_PRICE_PER_SQFT) continue;
     if (c.propertyType && EXCLUDED_TYPES.has(c.propertyType)) continue;
     const daysAgo = Math.max(0, (ref - Date.parse(c.saleDate)) / 86400000);
     base.push({
@@ -107,7 +116,7 @@ export function selectComps(p: LookupPayload, home: Home): Selection {
       distance: milesBetween(p.subject.lat, p.subject.lon, c.lat, c.lon),
       daysAgo,
       monthsAgo: daysAgo / 30.44,
-      ppsf: c.salePrice / c.sqft,
+      ppsf,
     });
   }
   const similar = (c: PickedComp) =>
@@ -116,16 +125,30 @@ export function selectComps(p: LookupPayload, home: Home): Selection {
     (home.baths == null || c.baths == null || Math.abs(c.baths - home.baths) <= 1);
 
   let last: PickedComp[] = [];
+  let dropped = 0;
+  const message = (tier: Selection["tier"], found: number) =>
+    tierMessage(tier, found) + (dropped > 0
+      ? ` We left out ${dropped} ${dropped === 1 ? "sale" : "sales"} priced far above or below the rest for their size.`
+      : "");
   for (let i = 0; i < TIERS.length; i++) {
     const t = TIERS[i];
-    const hits = base
+    let hits = base
       .filter((c) => c.distance <= t.miles && c.daysAgo <= t.days && similar(c))
       .sort((a, b) => a.distance - b.distance);
+    dropped = 0;
+    if (hits.length >= MIN_OUTLIER_HITS) {
+      const prices = hits.map((c) => c.ppsf).sort((a, b) => a - b);
+      const middle = Math.floor(prices.length / 2);
+      const median = prices.length % 2 ? prices[middle] : (prices[middle - 1] + prices[middle]) / 2;
+      const kept = hits.filter((c) => c.ppsf >= OUTLIER_LOW_FACTOR * median && c.ppsf <= OUTLIER_HIGH_FACTOR * median);
+      dropped = hits.length - kept.length;
+      hits = kept;
+    }
     last = hits;
     if (hits.length >= MIN_LOOKUP_COMPS) {
       const tier = (i + 1) as 1 | 2 | 3;
-      return { tier, comps: hits.slice(0, MAX_SHOWN_COMPS), message: tierMessage(tier, hits.length) };
+      return { tier, comps: hits.slice(0, MAX_SHOWN_COMPS), message: message(tier, hits.length) };
     }
   }
-  return { tier: null, comps: last.slice(0, MAX_SHOWN_COMPS), message: tierMessage(null, last.length) };
+  return { tier: null, comps: last.slice(0, MAX_SHOWN_COMPS), message: message(null, last.length) };
 }

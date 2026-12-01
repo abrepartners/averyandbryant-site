@@ -238,7 +238,7 @@ function NearbySales({ comps, payload }: { comps: PickedComp[]; payload: LookupP
               </div>
               <div>
                 <dt className="text-fg-secondary">Beds and baths</dt>
-                <dd className="tabular-nums text-fg">{`${c.beds ?? "?"} bd, ${c.baths ?? "?"} ba`}</dd>
+                <dd className="tabular-nums text-fg">{[c.beds == null ? null : `${c.beds} bd`, c.baths == null ? null : `${c.baths} ba`].filter(Boolean).join(", ")}</dd>
               </div>
               <div>
                 <dt className="text-fg-secondary">Per sq ft</dt>
@@ -466,6 +466,9 @@ function SellingTab() {
               <p role="status" className="text-sm leading-relaxed text-fg-strong" data-tier-message>
                 {selection.message}
               </p>
+              {!home && (
+                <p className="mt-3 text-sm text-fg-strong">Enter your square feet to see your range.</p>
+              )}
               {selection.comps.length > 0 && <NearbySales comps={selection.comps} payload={payload} />}
               {usingLookup && (
                 <button
