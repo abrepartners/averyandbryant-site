@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { GALLERY_VERTICALS } from "@/lib/gallery";
+import { PUBLISHED_GUIDES } from "@/lib/guides";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://www.averyandbryant.com";
@@ -112,6 +113,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     },
+    {
+      url: `${baseUrl}/guides`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    // Published guides only; drafts are noindex and stay out.
+    ...PUBLISHED_GUIDES.map((g) => ({
+      url: `${baseUrl}/guides/${g.slug}`,
+      lastModified: new Date(g.dateModified),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     ...GALLERY_VERTICALS.map((v) => ({
       url: `${baseUrl}/gallery/${v.slug}`,
       lastModified: new Date(),

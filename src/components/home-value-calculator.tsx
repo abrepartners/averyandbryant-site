@@ -9,6 +9,7 @@ import {
   netProceeds,
   parseNumber,
 } from "@/lib/home-math";
+import { AR_TRANSFER_TAX_TEXT } from "@/lib/transfer-tax";
 
 /**
  * Home price, net proceeds and payment calculator. Runs entirely in the
@@ -31,12 +32,10 @@ const usd2 = new Intl.NumberFormat("en-US", {
 });
 const num = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
-// Arkansas real property transfer tax: $3.30 per $1,000 of consideration on
-// transfers over $100 (Ark. Code Ann. 26-60-105; DFA, Real Property Transfer
-// Tax page). DFA's report on the tax: unless agreed otherwise, paid one half
-// by the seller and one half by the buyer. Both fields stay editable.
+// Arkansas real property transfer tax: the rate is settled ($3.30 per $1,000,
+// Arkansas DFA); who pays is not (see src/lib/transfer-tax.ts). So the rate
+// is prefilled and the seller's share is left for the seller to enter.
 const AR_TRANSFER_RATE = "3.30";
-const AR_TRANSFER_SHARE = "50";
 
 type Tab = "selling" | "buying";
 
@@ -226,7 +225,7 @@ function SellingTab() {
   const [listingPct, setListingPct] = useState("0");
   const [closingPct, setClosingPct] = useState("1");
   const [taxRate, setTaxRate] = useState(AR_TRANSFER_RATE);
-  const [taxShare, setTaxShare] = useState(AR_TRANSFER_SHARE);
+  const [taxShare, setTaxShare] = useState("");
   const [comparePct, setComparePct] = useState("");
 
   const home = val(homeSqft);
@@ -555,10 +554,10 @@ function SellingTab() {
                   suffix="%"
                   value={taxShare}
                   onChange={setTaxShare}
+                  placeholder="Enter"
                 />
                 <p className="col-span-2 -mt-2 pb-4 text-xs leading-relaxed text-fg-secondary">
-                  Arkansas charges $3.30 per $1,000 of the price. Unless the
-                  contract says otherwise, seller and buyer each pay half.
+                  {AR_TRANSFER_TAX_TEXT}
                 </p>
               </div>
             </div>
@@ -580,7 +579,11 @@ function SellingTab() {
                 <Row label="Listing agent" value={`- ${usd.format(net.listingAgent)}`} />
                 <Row label="Closing costs (estimate)" value={`- ${usd.format(net.closing)}`} />
                 <Row
-                  label="Transfer tax, your share"
+                  label={
+                    val(taxShare) == null
+                      ? "Transfer tax (enter your share)"
+                      : "Transfer tax, your share"
+                  }
                   value={`- ${usd2.format(net.transferTax)}`}
                 />
                 <Row label="Before any other costs" value={usd.format(net.net)} strong />

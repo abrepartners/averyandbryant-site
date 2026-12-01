@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Eyebrow } from "@/components/eyebrow";
 import { FaqSection } from "@/components/faq-section";
 import { HomeValueCalculator } from "@/components/home-value-calculator";
+import { AR_TRANSFER_TAX_TEXT } from "@/lib/transfer-tax";
 
 const title = "Home Value and Net Proceeds Calculator | Avery & Bryant";
 const description =
@@ -44,8 +45,7 @@ const faqs = [
   },
   {
     question: "What is the Arkansas transfer tax?",
-    answer:
-      "Arkansas charges a real property transfer tax of $3.30 per $1,000 of the sale price on each deed. Unless the contract says otherwise, the seller and the buyer each pay half. The calculator fills that in and lets you change it.",
+    answer: `${AR_TRANSFER_TAX_TEXT} The calculator fills in the rate and leaves your share for you to enter.`,
   },
   {
     question: "Where does the 28 percent figure come from?",
