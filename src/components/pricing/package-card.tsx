@@ -43,7 +43,7 @@ const ctaClass =
   "mt-8 inline-flex min-h-[44px] items-center justify-center rounded bg-crimson px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)]";
 
 /** "From $499" reads as "$499 starting at": strip the prefix when the basis says it. */
-function displayPrice(pkg: Package) {
+export function displayPrice(pkg: Package) {
   if (pkg.priceBasis === "starting at" && pkg.price.startsWith("From ")) {
     return pkg.price.slice(5);
   }

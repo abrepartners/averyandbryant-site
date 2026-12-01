@@ -11,6 +11,8 @@ import { AddOnsGrid } from "@/components/pricing/add-ons-grid";
 import { GuaranteeBadge } from "@/components/pricing/guarantee-badge";
 import { ScarcityBar } from "@/components/pricing/scarcity-bar";
 import { realEstatePricing } from "@/lib/pricing";
+import { TOTAL_EXPLAINED, TRAVEL_EXAMPLE, FREE_TRAVEL_MILES, STUDIO_AREA } from "@/lib/travel-fee";
+import { TravelNote } from "@/components/pricing/travel-fee";
 import { PortfolioVideos } from "@/components/portfolio-videos";
 
 export const metadata = {
@@ -57,7 +59,7 @@ const faqs = [
   {
     question: "How much does real estate photography cost in Arkansas?",
     answer:
-      "Pricing scales with the size of the property and the package you choose. Every package and add-on is listed on this page, and you can compare pricing across all property types on our pricing page. You will see your exact total when you book online, before you confirm anything.",
+      `Pricing scales with the size of the property and the package you choose, and every package and add-on is listed on this page. The package price is not the whole total. ${TOTAL_EXPLAINED} For example: ${TRAVEL_EXAMPLE.sentence} The travel fees are listed on our pricing page.`,
   },
   {
     question: "How fast do we get our media?",
@@ -67,7 +69,7 @@ const faqs = [
   {
     question: "Do you serve Little Rock and Central Arkansas?",
     answer:
-      "Yes. We're based in Little Rock at (501) 502-2925 and cover Central Arkansas, including Little Rock, Benton, Conway, Hot Springs, and surrounding areas. One team, one standard.",
+      `Yes. We're based in Little Rock at (501) 502-2925 and cover Central Arkansas, including Little Rock, Benton, Conway, Hot Springs, and surrounding areas. One team, one standard. Shoots more than ${FREE_TRAVEL_MILES} driving miles from our studio in ${STUDIO_AREA} carry a travel fee, listed on our pricing page.`,
   },
   {
     question: "Are your drone pilots licensed and insured?",
@@ -170,6 +172,8 @@ export default function RealEstatePage() {
               <ScarcityBar text={scarcity} />
             </div>
           )}
+
+          <TravelNote className="mt-6" />
 
           <div className="mt-16 grid gap-6 md:grid-cols-3">
             {packages.map((pkg) => (

@@ -7,6 +7,9 @@ import { PackageCard } from "@/components/pricing/package-card";
 import { AddOnsGrid } from "@/components/pricing/add-ons-grid";
 import { GuaranteeBadge } from "@/components/pricing/guarantee-badge";
 import { airbnbPricing } from "@/lib/pricing";
+import { TOTAL_EXPLAINED, TRAVEL_EXAMPLE, FREE_TRAVEL_MILES, STUDIO_AREA } from "@/lib/travel-fee";
+import { TravelNote } from "@/components/pricing/travel-fee";
+import { RentalPackageGuide } from "@/components/pricing/rental-package-guide";
 import { PortfolioVideos } from "@/components/portfolio-videos";
 
 export const metadata = {
@@ -172,7 +175,7 @@ const faqs = [
   {
     question: "How much does Airbnb photography cost in Arkansas?",
     answer:
-      "Pricing depends on the size of the property and the package you choose. Every package and add-on is listed on this page, and you can compare pricing across all property types on our pricing page. You will see your exact total when you book online.",
+      `Pricing depends on the size of the property and the package you choose, and every package and add-on is listed on this page. The package price is not the whole total. ${TOTAL_EXPLAINED} For example: ${TRAVEL_EXAMPLE.sentence} The travel fees are listed on our pricing page.`,
   },
   {
     question: "How fast do we get our media?",
@@ -183,7 +186,7 @@ const faqs = [
     question:
       "Do you photograph short term rentals in Little Rock and Central Arkansas?",
     answer:
-      "Yes. We're based in Little Rock at (501) 502-2925 and cover Central Arkansas, including Little Rock, Benton, Conway, Hot Springs, and surrounding areas.",
+      `Yes. We're based in Little Rock at (501) 502-2925 and cover Central Arkansas, including Little Rock, Benton, Conway, Hot Springs, and surrounding areas. Shoots more than ${FREE_TRAVEL_MILES} driving miles from our studio in ${STUDIO_AREA} carry a travel fee, listed on our pricing page.`,
   },
   {
     question: "Do you offer drone photos for short term rentals?",
@@ -202,6 +205,52 @@ const faqs = [
       "Every shoot is backed by our Satisfaction Reshoot Guarantee. Report an issue with our work within 7 days of delivery and we will reshoot it free.",
   },
 ];
+
+/**
+ * Plain answers to what rental owners ask on calls (2026-11-30). Package
+ * names and prices read from airbnbPricing; the 3D tour item only renders
+ * while a 3D tour add-on exists for this vertical.
+ */
+function ownersAsk(): { question: string; answer: string }[] {
+  const { packages, addOns } = airbnbPricing;
+  const [, boost, showcase] = packages;
+  const tour = addOns.find((a) => /3D/i.test(a.title));
+  const items = [
+    {
+      question: "Do I need video?",
+      answer:
+        "Video earns its place when you market the property yourself, on your own site or social media. If your bookings come only from the listing page, start with photos and drone.",
+    },
+    {
+      question: "Vertical or horizontal?",
+      answer: `Horizontal for a website or YouTube. Vertical for Instagram, TikTok and Facebook. Our reels are vertical and our cinematic video tours are horizontal: ${boost.name} includes one reel, and ${showcase.name} adds the cinematic video tour and a pack of reels.`,
+    },
+    ...(tour
+      ? [
+          {
+            question: "Do I need a 3D tour?",
+            answer: `It is optional. The ${tour.title} is an add-on at ${tour.price} and is not part of any rental package, so you can add it to whichever package you pick.`,
+          },
+        ]
+      : []),
+    {
+      question: "Do I need another website?",
+      answer:
+        "No. If you already have a booking site, you need media that feeds it, not another site.",
+    },
+    {
+      question: "My pool is closed or the trees are bare.",
+      answer:
+        "Book the inside now so your listing is current, and ask us about coming back for the outdoor spaces in season.",
+    },
+    {
+      question: "I live out of state.",
+      answer:
+        "You do not need to be there. We need a door code or a local contact to let us in, and a shot list of what matters to you is welcome.",
+    },
+  ];
+  return items;
+}
 
 export default function AirbnbRentalsPage() {
   const { packages, addOns, guarantee } = airbnbPricing;
@@ -275,8 +324,65 @@ export default function AirbnbRentalsPage() {
       {/* ── DELIVERED FILMS AND REELS ── */}
       <PortfolioVideos vertical="airbnb-rentals" />
 
+      {/* ── WHICH PACKAGE FITS ── */}
+      <section
+        id="which-package"
+        aria-labelledby="which-package-heading"
+        className="scroll-mt-24 py-24 md:py-32"
+      >
+        <div className="mx-auto max-w-[1280px] px-6 md:px-12">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-crimson-text">
+            Package Guide
+          </p>
+          <h2
+            id="which-package-heading"
+            className="mt-4 font-display text-[clamp(28px,5vw,48px)] font-light tracking-tight text-fg"
+          >
+            Which package fits my rental?{" "}
+            <span className="text-fg-secondary">Three questions.</span>
+          </h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-fg-secondary">
+            Tap an answer to each one. Every package is still listed in full
+            below.
+          </p>
+
+          <div className="mt-12">
+            <RentalPackageGuide packages={packages} />
+          </div>
+
+          <div
+            id="owners-ask"
+            aria-labelledby="owners-ask-heading"
+            role="region"
+            className="mt-20"
+          >
+            <h3
+              id="owners-ask-heading"
+              className="font-display text-lg font-medium text-fg"
+            >
+              Owners ask us
+            </h3>
+            <dl className="mt-6 grid gap-4 md:grid-cols-2">
+              {ownersAsk().map((item) => (
+                <div
+                  key={item.question}
+                  className="rounded border border-white/5 bg-[rgba(17,17,17,0.5)] p-6"
+                >
+                  <dt className="text-sm font-medium text-fg">
+                    {item.question}
+                  </dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-fg-secondary">
+                    {item.answer}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
+
       {/* ── PACKAGES ── */}
-      <section className="py-24 md:py-32">
+      <section className="border-t border-white/5 py-24 md:py-32">
         <div className="mx-auto max-w-[1280px] px-6 md:px-12">
           <p className="text-[10px] uppercase tracking-[0.3em] text-crimson-text">
             Packages
@@ -285,6 +391,8 @@ export default function AirbnbRentalsPage() {
             Everything your rental needs.{" "}
             <span className="text-fg-secondary">One shoot.</span>
           </h2>
+
+          <TravelNote className="mt-6" />
 
           <div className="mt-16 grid gap-6 md:grid-cols-3">
             {packages.map((pkg) => (

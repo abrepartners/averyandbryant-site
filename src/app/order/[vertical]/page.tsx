@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ORDER_FORMS, type Vertical } from "@/lib/order-forms";
 import { OrderForm } from "@/components/order-form";
+import { TravelFee } from "@/components/pricing/travel-fee";
 
 const VERTICAL_META: Record<
   Vertical,
@@ -82,6 +83,7 @@ export default async function OrderPage({
         <p className="mt-4 text-base leading-relaxed text-fg-secondary">
           {meta.description}
         </p>
+        <TravelFee id="travel" className="mt-10" />
         <div className="mt-12">
           <OrderForm vertical={v} />
         </div>

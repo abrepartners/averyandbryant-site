@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { OrderLink } from "@/components/order-link";
 import { consultUrl } from "@/lib/consult";
+import { TravelFee } from "@/components/pricing/travel-fee";
 import {
   realEstatePricing,
   airbnbPricing,
@@ -287,6 +288,17 @@ export default function PricingPage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ── TRAVEL AND TAX ── */}
+      <section
+        id="travel"
+        aria-label="Travel and tax"
+        className="scroll-mt-24 border-t border-white/5 py-16"
+      >
+        <div className="mx-auto max-w-[1280px] px-6 md:px-12">
+          <TravelFee className="max-w-3xl" />
         </div>
       </section>
 
