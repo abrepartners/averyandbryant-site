@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { OrderLink } from "@/components/order-link";
-import { consultUrl } from "@/lib/consult";
+import { calendarUrlFor, consultUrl } from "@/lib/consult";
 import {
   realEstatePricing,
   airbnbPricing,
@@ -55,6 +55,8 @@ const verticals: {
   description: string;
   packages: PricingRow[];
   samples?: string;
+  /** A one-click booking that skips the vertical page, e.g. the $95 headshot. */
+  direct?: { href: string; label: string };
 }[] = [
   {
     slug: "real-estate",
@@ -141,6 +143,7 @@ const verticals: {
       ...rows(brandingPackages),
       { name: "Content days, teams, ongoing", price: "Scoped on a call" },
     ],
+    direct: { href: calendarUrlFor("headshot"), label: "Book a $95 headshot" },
   },
 ];
 
@@ -257,6 +260,16 @@ export default function PricingPage() {
                   >
                     See {v.label} samples
                   </Link>
+                )}
+                {v.direct && (
+                  <a
+                    href={v.direct.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center border-t border-white/5 px-6 text-[11px] uppercase tracking-[0.2em] text-crimson-text transition-colors hover:text-white"
+                  >
+                    {v.direct.label}
+                  </a>
                 )}
               </div>
             ))}

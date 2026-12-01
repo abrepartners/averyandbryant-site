@@ -45,6 +45,8 @@ type Route =
       /** What the button opens, said plainly. */
       ctaLabel: string;
       note?: string;
+      /** A one-click booking that skips the call, e.g. the $95 headshot. */
+      direct?: { href: string; label: string };
     };
 
 type TypeOption = {
@@ -137,7 +139,8 @@ const BRANDING: TypeOption = {
     href: calendarUrlFor("branding"),
     verticalPage: "/branding",
     ctaLabel: CALENDARS.branding.label,
-    note: "Two sessions carry a fixed price: Headshot Session $95 (on a scheduled studio day) and Brand Session $299. The discovery call books your date. Content days, team days and ongoing content are scoped on the same call.",
+    note: "Two sessions carry a fixed price. The Headshot Session is $95 and books itself on the next headshot day, paid by card when you book. The Brand Session is $299 and starts on the discovery call, where we set your date. Content days, team days and ongoing content are scoped on the same call.",
+    direct: { href: calendarUrlFor("headshot"), label: "Book a $95 headshot" },
   },
   verticalPage: "/branding",
 };
@@ -505,6 +508,8 @@ function Result({
     const href =
       type.route.kind === "consult" ? type.route.href : consultUrl(type.id);
     const note = type.route.kind === "consult" ? type.route.note : undefined;
+    const direct =
+      type.route.kind === "consult" ? type.route.direct : undefined;
     const ctaLabel =
       type.route.kind === "consult"
         ? type.route.ctaLabel
@@ -531,6 +536,16 @@ function Result({
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-fg-secondary">
             {note}
           </p>
+        )}
+        {direct && (
+          <a
+            href={direct.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded border border-crimson/30 px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-crimson-text transition-colors hover:border-crimson/60 hover:text-white"
+          >
+            {direct.label} <span aria-hidden="true">&rarr;</span>
+          </a>
         )}
         <div className="mt-8 flex flex-col gap-4 sm:flex-row">
           <a

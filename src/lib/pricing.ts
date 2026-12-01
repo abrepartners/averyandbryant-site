@@ -948,8 +948,9 @@ export const commercialGuarantee: Guarantee = {
 
 // ─── Branding ────────────────────────────────────────────────
 // RULED 2026-09-17 by the owner: the branding page publishes exactly two
-// prices. Headshot Session $95 (sold as batched studio days, $80 per person
-// when 4 or more book the same block) and Brand Session $299 (the catalog's
+// prices. Headshot Session $95 (sold as batched studio days; teams of 4 or
+// more pay $80 per person through a team code we hand out, never printed on
+// the site, 2026-11-30) and Brand Session $299 (the catalog's
 // First Impression Kit renamed, same price, no new number invented).
 // Content days, team days, retainers, brand video and on location work are
 // consultations, not checkout buttons, so they carry no published price and
@@ -966,7 +967,7 @@ export const brandingPackages: Package[] = [
       "30 minutes in the studio",
       "5 retouched images",
       "One clean studio backdrop",
-      "$80 per person when 4 or more book the same block",
+      "Teams of 4 or more: $80 per person with a team code from us",
     ],
     valueItems: [
       { label: "30 minutes in the studio", value: "Included" },
@@ -980,7 +981,11 @@ export const brandingPackages: Package[] = [
         value: "Included",
       },
       {
-        label: "$80 per person when 4 or more book the same block",
+        label: "Photos delivered within 3 business days",
+        value: "Included",
+      },
+      {
+        label: "Teams of 4 or more: $80 per person with a team code from us",
         value: "Included",
       },
     ],
