@@ -216,6 +216,13 @@ export default function FsboPage() {
           <div className="mt-10 max-w-3xl">
             <Bullets items={ownershipFacts} />
           </div>
+          <p className="mt-8 max-w-3xl text-sm text-fg-secondary">
+            We&apos;re a{" "}
+            <Link href="/zillow-showcase" className="text-fg-strong underline underline-offset-2 hover:text-white">
+              Zillow Showcase provider
+            </Link>
+            .
+          </p>
         </div>
       </section>
 
@@ -323,13 +330,15 @@ export default function FsboPage() {
                 <span className="text-fg-secondary">Run the numbers.</span>
               </h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-fg-strong">
-                Type in a few recent sales near you and get a price range for
-                your home. Then see what you would walk away with after the
-                payoff, closing costs and Arkansas transfer tax.
+                Look up your address to find nearby sales, or type in a few you
+                know, and get a price range for your home. Then see what you
+                would walk away with after the payoff, closing costs and
+                Arkansas transfer tax.
               </p>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-fg-secondary">
-                Math on the sales you enter, not an appraisal. Nothing you type
-                leaves your browser.
+                Math on recent sales, not an appraisal. Your numbers stay in
+                your browser; only an address you choose to look up is sent to
+                our data providers, to find nearby sales.
               </p>
             </div>
             <div className="md:text-right">

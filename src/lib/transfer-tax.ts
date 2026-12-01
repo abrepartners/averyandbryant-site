@@ -19,4 +19,4 @@
 export const AR_TRANSFER_TAX_RATE_PER_THOUSAND = 3.3;
 
 export const AR_TRANSFER_TAX_TEXT =
-  "Arkansas taxes the deed at $3.30 per $1,000 of the sale price on sales over $100 (Arkansas DFA). Who pays is not settled by one source: the statute, Ark. Code 26-60-105, assigns $2.20 per $1,000 to the purchaser and does not name a payer for the other $1.10, while a 2012 Arkansas DFA report says the tax is paid half by the seller and half by the buyer unless agreed otherwise. Your sale contract decides, so ask your title company.";
+  "Arkansas taxes the deed at $3.30 per $1,000 of the sale price on sales over $100 (Arkansas DFA). Who pays is not settled by one source: the statute, Ark. Code Ann. § 26-60-105 (read on FindLaw, December 1, 2026), assigns $2.20 per $1,000 to the purchaser and does not name a payer for the other $1.10, while a 2012 Arkansas DFA report says the tax is paid half by the seller and half by the buyer unless agreed otherwise. Your sale contract decides, so ask your title company.";

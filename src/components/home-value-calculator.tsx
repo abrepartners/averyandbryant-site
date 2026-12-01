@@ -10,6 +10,7 @@ import {
   parseNumber,
 } from "@/lib/home-math";
 import { AR_TRANSFER_TAX_TEXT } from "@/lib/transfer-tax";
+import { selectComps, type LookupPayload, type PickedComp } from "@/lib/lookup/comps";
 
 /**
  * Home price, net proceeds and payment calculator. Runs entirely in the
@@ -203,6 +204,60 @@ function Label({ children }: { children: ReactNode }) {
 
 type CompRow = { key: number; price: string; sqft: string; months: string; note: string };
 
+type LookupState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "live"; payload: LookupPayload; cached: boolean }
+  | { status: "manual"; message: string };
+
+const longDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
+const monthYear = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "America/Chicago" });
+
+function NearbySales({ comps, payload }: { comps: PickedComp[]; payload: LookupPayload }) {
+  return (
+    <div className="mt-4">
+      <ul className="space-y-3" data-lookup-comps>
+        {comps.map((c, i) => (
+          <li key={`${c.street}-${c.saleDate}-${i}`} className="rounded border border-white/10 p-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p className="text-sm text-fg">{c.city ? `${c.street}, ${c.city}` : c.street}</p>
+              <p className="text-xs text-fg-secondary">
+                {`${c.distance.toFixed(1)} mi away, sold ${monthYear(c.saleDate)}`}
+              </p>
+            </div>
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-4">
+              <div>
+                <dt className="text-fg-secondary">Sold price</dt>
+                <dd className="tabular-nums text-fg">{usd.format(c.salePrice)}</dd>
+              </div>
+              <div>
+                <dt className="text-fg-secondary">Sq ft</dt>
+                <dd className="tabular-nums text-fg">{num(c.sqft ?? 0)}</dd>
+              </div>
+              <div>
+                <dt className="text-fg-secondary">Beds and baths</dt>
+                <dd className="tabular-nums text-fg">{`${c.beds ?? "?"} bd, ${c.baths ?? "?"} ba`}</dd>
+              </div>
+              <div>
+                <dt className="text-fg-secondary">Per sq ft</dt>
+                <dd className="tabular-nums text-fg">{usd2.format(c.ppsf)}</dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs leading-relaxed text-fg-secondary" data-source-line>
+        {`Source: RentCast, ${longDate(payload.fetchedAt)}. Closed sales from public property records; street names only.`}
+        {payload.totalCount != null && payload.totalCount > 500
+          ? " This area had more sales than one lookup returns, so some may be missing."
+          : ""}
+      </p>
+    </div>
+  );
+}
+
 const CONDITIONS = [
   { value: "-5", label: "Needs work" },
   { value: "0", label: "About the same" },
@@ -228,13 +283,56 @@ function SellingTab() {
   const [taxShare, setTaxShare] = useState("");
   const [comparePct, setComparePct] = useState("");
 
+  const [address, setAddress] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [lookup, setLookup] = useState<LookupState>({ status: "idle" });
+
   const home = val(homeSqft);
   const adj = val(adjust, true) ?? 0;
+
+  // Comps from a lookup are filtered here, in the browser, from the one
+  // cached result: correcting size, beds or baths costs no request.
+  const payload = lookup.status === "live" ? lookup.payload : null;
+  const selection = payload
+    ? selectComps(payload, { sqft: home, beds: val(beds), baths: val(baths) })
+    : null;
+  const usingLookup = selection != null && selection.comps.length >= MIN_COMPS;
+
   const result = estimateFromComps(
     home,
-    rows.map((r) => ({ price: val(r.price), sqft: val(r.sqft), months: val(r.months) })),
+    usingLookup
+      ? selection.comps.map((c) => ({ price: c.salePrice, sqft: c.sqft, months: c.monthsAgo }))
+      : rows.map((r) => ({ price: val(r.price), sqft: val(r.sqft), months: val(r.months) })),
     adj,
   );
+
+  async function findSales() {
+    setLookup({ status: "loading" });
+    try {
+      const res = await fetch("/api/home-lookup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address, website: honeypot }),
+      });
+      const data = await res.json();
+      if (data?.mode === "live" && data.payload) {
+        setLookup({ status: "live", payload: data.payload, cached: Boolean(data.cached) });
+        const subj = (data.payload as LookupPayload).estimate?.subject;
+        if (subj) {
+          if (!homeSqft && subj.sqft) setHomeSqft(subj.sqft.toLocaleString("en-US"));
+          if (!beds && subj.beds != null) setBeds(String(subj.beds));
+          if (!baths && subj.baths != null) setBaths(String(subj.baths));
+        }
+      } else {
+        setLookup({
+          status: "manual",
+          message: data?.message ?? "Address lookup is not available right now. Enter recent sales below.",
+        });
+      }
+    } catch {
+      setLookup({ status: "manual", message: "Address lookup is not available right now. Enter recent sales below." });
+    }
+  }
   const range = result.range;
   // Hold the gentle flags until the visitor has typed something.
   const started = home != null || result.used.length > 0 || result.skipped.length > 0;
@@ -264,7 +362,63 @@ function SellingTab() {
       {/* inputs */}
       <div className="min-w-0">
         <Label>Step 1: your home</Label>
-        <div className="mt-3 grid grid-cols-1 gap-x-4 sm:grid-cols-3">
+        <form
+          className="relative mt-3 border-t border-white/10 py-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            findSales();
+          }}
+        >
+          <label htmlFor="home-address" className="text-sm text-fg-strong">
+            Home address
+          </label>
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+            <input
+              id="home-address"
+              type="text"
+              autoComplete="street-address"
+              value={address}
+              maxLength={160}
+              placeholder="123 Main St, Little Rock, AR 72205"
+              aria-describedby="lookup-privacy"
+              onChange={(e) => setAddress(e.target.value)}
+              className="min-h-[44px] w-full min-w-0 rounded border border-white/15 bg-[rgba(10,10,10,0.6)] px-3 py-2 text-base text-fg outline-none transition-colors placeholder:text-fg-faint focus:border-crimson"
+            />
+            <button
+              type="submit"
+              disabled={lookup.status === "loading" || address.trim().length < 8}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded bg-crimson px-6 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {lookup.status === "loading" ? "Looking up" : "Find nearby sales"}
+            </button>
+          </div>
+          {/* Honeypot: people never see or fill this. */}
+          <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            <label>
+              Website
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </label>
+          </div>
+          <p id="lookup-privacy" className="mt-2 text-xs leading-relaxed text-fg-secondary">
+            Arkansas addresses only. The address is sent to our data providers
+            (the U.S. Census Bureau&apos;s address finder and RentCast) to find
+            nearby sales. We keep the result for 30 days so a repeat lookup
+            costs nothing. Prefer not to? Enter sales by hand below.
+          </p>
+          {lookup.status === "manual" && (
+            <p role="status" className="mt-3 rounded border border-white/10 p-3 text-sm text-fg-strong" data-lookup-message>
+              {lookup.message}
+            </p>
+          )}
+        </form>
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
           <NumField
             id="home-sqft"
             label="Square feet"
@@ -307,19 +461,40 @@ function SellingTab() {
 
         <div className="mt-8">
           <Label>Step 2: recent sales near you</Label>
+          {payload && selection && (
+            <div className="mt-3" data-lookup-result>
+              <p role="status" className="text-sm leading-relaxed text-fg-strong" data-tier-message>
+                {selection.message}
+              </p>
+              {selection.comps.length > 0 && <NearbySales comps={selection.comps} payload={payload} />}
+              {usingLookup && (
+                <button
+                  type="button"
+                  onClick={() => setLookup({ status: "idle" })}
+                  className="mt-4 inline-flex min-h-[44px] items-center rounded border border-white/15 px-5 text-[11px] uppercase tracking-[0.2em] text-fg-strong transition-colors hover:border-white/30 hover:text-white"
+                >
+                  Enter sales by hand instead
+                </button>
+              )}
+            </div>
+          )}
+          {!usingLookup && (
+          <>
           <div className="mt-3 rounded border border-white/5 bg-[rgba(10,10,10,0.5)] p-4 text-xs leading-relaxed text-fg-secondary md:p-5">
-            <p className="text-sm text-fg-strong">What makes a good comparable sale</p>
+            <p className="text-sm text-fg-strong">Which sales to pick: our rule of thumb</p>
             <ul className="mt-2 list-disc space-y-1 pl-4">
               <li>Sold, not listed: use the closed price, never an asking price.</li>
-              <li>Sold in the last 6 months.</li>
-              <li>Within about a mile, ideally in your neighborhood.</li>
+              <li>Sold in the last 3 to 6 months.</li>
+              <li>Within about a mile.</li>
               <li>Within about 20% of your square feet.</li>
-              <li>Similar age, style and condition.</li>
+              <li>Similar bedrooms and bathrooms.</li>
             </ul>
             <p className="mt-3">
-              Where to look: the &ldquo;recently sold&rdquo; filter on the public
-              home search sites, or your county assessor&apos;s sales records.
-              Enter {MIN_COMPS} to 6 sales.
+              Fewer than three? Widen the distance or the time window one step
+              at a time, and note that you did. Where to look: the
+              &ldquo;recently sold&rdquo; filter on the public home search
+              sites, or your county assessor&apos;s records. Enter {MIN_COMPS} to
+              6 sales. This is our rule of thumb, not an appraisal standard.
             </p>
           </div>
 
@@ -433,6 +608,8 @@ function SellingTab() {
               + Add a sale
             </button>
           )}
+          </>
+          )}
         </div>
       </div>
 
@@ -457,8 +634,13 @@ function SellingTab() {
                   <Row label="High price per sq ft" value={usd2.format(range.highPpsf)} />
                 </dl>
                 <p className="mt-5 text-xs leading-relaxed text-fg-secondary">
-                  {`How we got it: each sale price divided by its square feet gives a price per square foot. We took the lowest, the middle (median) and the highest of your ${result.used.length} sales, multiplied each by your ${num(home ?? 0)} sq ft, and applied your ${num(range.adjustPct)}% condition adjustment. Rounded to the nearest $1,000.`}
+                  {`How we got it: each sale price divided by its square feet gives a price per square foot. We took the lowest, the middle (median) and the highest of ${usingLookup ? "the" : "your"} ${result.used.length} ${usingLookup ? "nearby sales" : "sales"}, multiplied each by your ${num(home ?? 0)} sq ft, and applied your ${num(range.adjustPct)}% condition adjustment. Rounded to the nearest $1,000.`}
                 </p>
+                {usingLookup && payload && (
+                  <p className="mt-2 text-xs text-fg-secondary" data-source-line>
+                    {`Source: RentCast, ${longDate(payload.fetchedAt)}.`}
+                  </p>
+                )}
               </>
             ) : (
               <p className="mt-3 text-sm leading-relaxed text-fg-strong">
@@ -474,9 +656,25 @@ function SellingTab() {
               </ul>
             )}
           </div>
+          {payload?.estimate && (
+            <div className="mt-5 border-t border-white/10 pt-4" data-rentcast-estimate>
+              <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-fg-secondary">
+                RentCast&apos;s own estimate
+              </p>
+              <p className="mt-2 font-display text-2xl font-light tabular-nums text-fg">
+                {usd.format(payload.estimate.price)}
+              </p>
+              <p className="mt-1 text-sm text-fg-strong">
+                {`Range ${usd.format(payload.estimate.low)} to ${usd.format(payload.estimate.high)}.`}
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-fg-secondary" data-source-line>
+                {`Source: RentCast, ${longDate(payload.fetchedAt)}. RentCast works this out from homes listed for sale nearby, not only closed sales.`}
+              </p>
+            </div>
+          )}
           <p className="mt-5 border-t border-white/10 pt-4 text-xs leading-relaxed text-fg-secondary">
-            This is math on the sales you entered. It is not an appraisal and not
-            a broker&apos;s price opinion.
+            This is math on the sales shown. This is not an appraisal or a
+            broker&apos;s price opinion.
           </p>
         </Panel>
       </div>
@@ -849,7 +1047,8 @@ export function HomeValueCalculator() {
         ))}
       </div>
       <p className="mt-4 text-xs text-fg-secondary">
-        Nothing you type here leaves your browser.
+        Your numbers stay in your browser. Only an address you choose to look
+        up is sent to our data providers.
       </p>
       {TABS.map((t) => (
         <div

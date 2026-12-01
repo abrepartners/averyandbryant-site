@@ -1,4 +1,5 @@
 import type { Guide } from "./types";
+import { routableGuides } from "./gate";
 import { flatFeeMlsArkansas } from "./flat-fee-mls-arkansas";
 import { priceHomeComparableSales } from "./price-home-comparable-sales";
 import { listFsboOnZillow } from "./list-fsbo-on-zillow";
@@ -18,8 +19,13 @@ export const GUIDES: Guide[] = [
 /** Guides that are indexed, listed on /guides, in the sitemap and in /llms.txt. */
 export const PUBLISHED_GUIDES = GUIDES.filter((g) => g.status === "published");
 
-export function guideBySlug(slug: string): Guide | undefined {
-  return GUIDES.find((g) => g.slug === slug);
+/** Pages that exist in this environment: drafts are left out in production. */
+export function routable(env?: string): Guide[] {
+  return routableGuides(GUIDES, env);
+}
+
+export function guideBySlug(slug: string, env?: string): Guide | undefined {
+  return routable(env).find((g) => g.slug === slug);
 }
 
 /** Source ids in the order they are first cited on the page. */

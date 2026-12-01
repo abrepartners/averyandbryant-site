@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GuideArticle } from "@/components/guide-article";
-import { GUIDES, guideBySlug } from "@/lib/guides";
+import { guideBySlug, routable } from "@/lib/guides";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return GUIDES.map((g) => ({ slug: g.slug }));
+  // Drafts are not generated in production, so their URLs 404 there.
+  return routable().map((g) => ({ slug: g.slug }));
 }
 
 export async function generateMetadata({

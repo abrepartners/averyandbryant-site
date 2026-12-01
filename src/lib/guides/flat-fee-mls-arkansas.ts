@@ -2,7 +2,9 @@ import type { Guide } from "./types";
 
 // Prices re-read from each service's own page on 2026-12-01. Services are
 // listed alphabetically: no ranking, no recommendation. Never add a "standard"
-// or "typical" buyer agent rate to this page.
+// or "typical" buyer agent rate to this page. List With Freedom was removed
+// (owner ruling, Dec 1): its page told our reader it could not serve listings
+// in the visitor's state, so we cannot back that it serves Arkansas.
 export const flatFeeMlsArkansas: Guide = {
   slug: "flat-fee-mls-arkansas",
   status: "published",
@@ -10,26 +12,26 @@ export const flatFeeMlsArkansas: Guide = {
     "How do I get my for-sale-by-owner home on the MLS and Realtor.com in Arkansas?",
   metaTitle: "Flat-Fee MLS in Arkansas: Getting a FSBO Home on the MLS",
   description:
-    "How a for-sale-by-owner home gets on the Central Arkansas MLS and Realtor.com through a flat-fee MLS service, with four services' published prices and closing fees as of December 1, 2026.",
+    "How a for-sale-by-owner home gets on the Central Arkansas MLS and Realtor.com through a flat-fee MLS service, with three services' published prices and closing fees as of December 1, 2026.",
   intro: [
     {
-      text: "Pay a flat-fee MLS service. A broker enters your home in the MLS for a set fee while you handle the sale, and the services say their MLS listings are sent on to Realtor.com, Zillow and other home search sites.",
-      cites: ["arec-flat-fee", "drs", "lwf"],
+      text: "Pay a flat-fee MLS service. A licensed broker enters your home in the MLS for a set fee while you handle the sale, and Discount Realty Solution says the listings it places are syndicated to Realtor.com, Zillow and more than 140 other sites.",
+      cites: ["arec-flat-fee", "drs"],
     },
     {
-      text: "In Central Arkansas the MLS is Cooperative Arkansas Realtors Multiple Listings Services, Inc., known as CARMLS.",
+      text: "In Central Arkansas the MLS is Cooperative Arkansas Realtors® Multiple Listing Services, Inc., known as CARMLS.",
       cites: ["carmls", "homerise"],
     },
     {
-      text: "On December 1, 2026, four services that list on CARMLS published upfront prices from $89 to $495, and three of them charge a fee at closing on some or all plans.",
-      cites: ["buyself", "drs", "homerise", "lwf"],
+      text: "On December 1, 2026, three services that list on CARMLS published upfront prices from $95 to $495, and two of them charge a fee at closing on some or all plans.",
+      cites: ["buyself", "drs", "homerise"],
     },
   ],
   datePublished: "2026-12-01",
   dateModified: "2026-12-01",
   lastChecked: "December 1, 2026",
   llmsLine:
-    "Getting a for-sale-by-owner home on the Central Arkansas MLS (CARMLS) and Realtor.com through a flat-fee MLS service, with four services' published prices and closing fees as of December 1, 2026.",
+    "Getting a for-sale-by-owner home on the Central Arkansas MLS (CARMLS) and Realtor.com through a flat-fee MLS service, with three services' published prices and closing fees as of December 1, 2026.",
   sections: [
     {
       id: "what-is-flat-fee-mls",
@@ -49,29 +51,29 @@ export const flatFeeMlsArkansas: Guide = {
       id: "which-mls",
       question: "Which MLS covers Central Arkansas?",
       answer:
-        "Cooperative Arkansas Realtors Multiple Listings Services, Inc., known as CARMLS. Its site says it represents listings in every county in Arkansas, and flat-fee services name it as the MLS for Little Rock and Central Arkansas.",
+        "Cooperative Arkansas Realtors® Multiple Listing Services, Inc., known as CARMLS. CARMLS's site says it represents listings in every county in Arkansas, and flat-fee services name CARMLS as the MLS for Little Rock and Central Arkansas.",
       cites: ["carmls", "homerise", "buyself"],
     },
     {
       id: "realtor-com",
       question: "How does a flat-fee listing reach Realtor.com?",
       answer:
-        "Through the MLS. Discount Realty Solution says homes it lists on CARMLS are syndicated to Realtor.com, Zillow and more than 140 sites, and List With Freedom says it adds your home to the MLS and syndicates it to sites like Zillow and Realtor.com. This guide does not cover Realtor.com's own rules for listings posted by owners.",
-      cites: ["drs", "lwf"],
+        "Through the MLS. Discount Realty Solution says homes it lists on CARMLS are syndicated to Realtor.com, Zillow and more than 140 sites. This guide does not cover Realtor.com's own rules for listings posted by owners.",
+      cites: ["drs"],
     },
     {
       id: "cost",
       question: "What does a flat-fee MLS listing cost in Arkansas?",
       answer:
-        "On December 1, 2026, four services that list on CARMLS published upfront prices from $89 to $495, plus a fee at closing on most plans. Prices change, so check the service's own page before you sign up.",
-      cites: ["buyself", "drs", "homerise", "lwf"],
+        "On December 1, 2026, three services that list on CARMLS published upfront prices from $95 to $495, and five of their eight plans add a fee at closing. Prices change, so check the service's own page before you sign up.",
+      cites: ["buyself", "drs", "homerise"],
       blocks: [
         {
           kind: "table",
           caption:
             "Price as published on December 1, 2026. Services in alphabetical order; not a ranking or a recommendation. Prices change, check the service's page.",
           head: ["Service and plan", "Upfront", "Due at closing", "Includes, as published"],
-          cites: ["buyself", "drs", "homerise", "lwf"],
+          cites: ["buyself", "drs", "homerise"],
           rows: [
             {
               cells: ["BuySelf Realty, Arkansas Economy Package", "$299.00", "None listed", "6 month MLS listing, 6 color photos, seller's disclosure and lead paint disclosure forms"],
@@ -105,24 +107,12 @@ export const flatFeeMlsArkansas: Guide = {
               cells: ["HomeRise, Full Service", "None", "1% listing fee", "Connects you with a licensed agent for representation"],
               cites: ["homerise"],
             },
-            {
-              cells: ["List With Freedom, Gold", "$89", "0.5%", "6 month listing, 25 photos"],
-              cites: ["lwf"],
-            },
-            {
-              cells: ["List With Freedom, Platinum", "$195", "0.25%", "6 month listing, maximum photos"],
-              cites: ["lwf"],
-            },
-            {
-              cells: ["List With Freedom, Platinum Plus", "$395", "0.25%", "12 month listing, maximum photos, online showing service, open houses, transaction coordinator"],
-              cites: ["lwf"],
-            },
           ],
         },
         {
           kind: "note",
-          text: "Read each page before you sign up. Discount Realty Solution's page lists 0.1% and 0.5% at closing on two plans and also says \"No percentage-based listing commission\", so ask which applies. When we read List With Freedom's page it showed a notice that it was unable to serve listings in the visitor's state, alongside its Arkansas packages, so confirm it serves your address.",
-          cites: ["drs", "lwf"],
+          text: "Read each page before you sign up. Discount Realty Solution's page lists 0.1% and 0.5% at closing on two plans and also says \"No percentage-based listing commission\", so ask which applies.",
+          cites: ["drs"],
         },
       ],
     },
@@ -130,8 +120,8 @@ export const flatFeeMlsArkansas: Guide = {
       id: "buyer-agent-included",
       question: "Does the flat fee cover a buyer's agent?",
       answer:
-        "No. Each service says buyer agent pay is separate: HomeRise says buyer-agent compensation, taxes and title charges are not included, Discount Realty Solution says savings depend on the buyer's-agent commission you choose to offer, List With Freedom says you choose the buyer's agent compensation, and BuySelf Realty says you pay a buyer's agent who brings a buyer.",
-      cites: ["homerise", "drs", "lwf", "buyself"],
+        "No. Each service says buyer agent pay is separate: HomeRise says buyer-agent compensation, taxes and title charges are not included, Discount Realty Solution says savings depend on the buyer's-agent commission you choose to offer, and BuySelf Realty says you pay a buyer's agent who brings a buyer.",
+      cites: ["homerise", "drs", "buyself"],
     },
     {
       id: "pay-buyer-agent",
@@ -151,25 +141,24 @@ export const flatFeeMlsArkansas: Guide = {
       id: "steps",
       question: "How do I list with a flat-fee MLS service?",
       answer:
-        "Pick a plan, fill in the online listing forms, upload your photos and sign the listing documents. The service then adds your home to the MLS, and you handle showings, offers and negotiations.",
-      cites: ["lwf", "homerise"],
+        "HomeRise describes three steps: enter your address, choose a plan and add your photos, price and property details; complete a compliance call and the listing requirements; then go live and manage showings and offers yourself.",
+      cites: ["homerise"],
       blocks: [
         {
           kind: "steps",
           items: [
-            "Compare plans, photo limits and closing fees on each service's own page.",
-            "Choose a plan and enter your address, price and property details.",
-            "Upload your photos.",
-            "Sign the listing documents.",
-            "The service adds your home to the MLS. You handle pricing, showings, offers and negotiations.",
+            "Compare plans, photo counts and closing fees on each service's own page.",
+            "Enter your address, choose your plan, and add your photos, price and property details.",
+            "Complete the compliance call and listing requirements; the service confirms your address and MLS eligibility.",
+            "Go live, then handle pricing, showings, offers and negotiations.",
           ],
-          cites: ["lwf", "homerise"],
+          cites: ["homerise"],
         },
       ],
     },
   ],
   mediaLead: {
     text: "Flat-fee plans include different numbers of photos: the plans above range from 6 photos to the MLS maximum.",
-    cites: ["buyself", "drs", "lwf"],
+    cites: ["buyself", "drs"],
   },
 };

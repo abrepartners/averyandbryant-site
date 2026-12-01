@@ -8,7 +8,7 @@ import type { Source } from "./types";
  */
 export const SOURCES: Record<string, Source> = {
   carmls: {
-    title: "Cooperative Arkansas Realtors Multiple Listings Services, Inc. (home page)",
+    title: "Cooperative Arkansas Realtors® Multiple Listing Services, Inc. (home page)",
     publisher: "CARMLS",
     url: "https://www.carmls.com/",
     read: "2026-12-01",
@@ -38,13 +38,6 @@ export const SOURCES: Record<string, Source> = {
     title: "Flat Fee MLS Little Rock",
     publisher: "HomeRise",
     url: "https://homerise.com/flat-fee-mls-arkansas/little-rock/",
-    read: "2026-12-01",
-    note: "Prices as published on the read date; the page shows no pricing date.",
-  },
-  lwf: {
-    title: "Sell Your Arkansas Home for Less",
-    publisher: "List With Freedom",
-    url: "https://listwithfreedom.com/list-on-mls/arkansas/",
     read: "2026-12-01",
     note: "Prices as published on the read date; the page shows no pricing date.",
   },

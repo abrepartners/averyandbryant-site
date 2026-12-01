@@ -7,7 +7,7 @@ import { AR_TRANSFER_TAX_TEXT } from "@/lib/transfer-tax";
 
 const title = "Home Value and Net Proceeds Calculator | Avery & Bryant";
 const description =
-  "Estimate a price range for your home from the recent sales you enter, see what you would walk away with, and check a monthly payment. Free, private, runs in your browser.";
+  "Estimate a price range for your Arkansas home from nearby sales the calculator looks up or sales you enter, see what you would walk away with, and check a monthly payment. Free.";
 
 export const metadata: Metadata = {
   title,
@@ -29,19 +29,19 @@ const faqs = [
       "No. It is math on the sales you type in: each sale price divided by its square feet, applied to your home's size. It is not an appraisal and not a broker's price opinion. A lender's appraisal or a local agent's opinion looks at far more than size.",
   },
   {
-    question: "Why do I have to enter the sales myself?",
+    question: "Where do the nearby sales come from?",
     answer:
-      "Sold prices in Arkansas live in the agents' MLS, which is licensed, not public. Rather than guess, the calculator works from sales you can see and check yourself, so you know exactly where every number came from.",
+      "When address lookup is on, the calculator asks our data provider, RentCast, for homes near you that sold in the last 12 months, taken from public property records, and shows the source and the date. When it is off, or you prefer, you enter sales you can see and check yourself.",
   },
   {
     question: "Where do I find recent sales near me?",
     answer:
-      "Use the recently sold filter on the public home search sites, or look up sales records on your county assessor's website. Pick homes sold in the last 6 months, within about a mile, within about 20 percent of your size, and similar in age and condition.",
+      "Use the recently sold filter on the public home search sites, or look up sales records on your county assessor's website. Our rule of thumb: homes sold in the last 3 to 6 months, within about a mile, within about 20 percent of your size, with similar bedrooms and bathrooms. Fewer than three? Widen the distance or the time window one step at a time.",
   },
   {
     question: "Does anything I type get saved or sent?",
     answer:
-      "No. The calculator runs entirely in your browser. Nothing is stored or sent to us.",
+      "Your numbers stay in your browser. If you look up an address, that address is sent to our data providers (the U.S. Census Bureau's address finder and RentCast) to find nearby sales, and we keep the result for 30 days so a repeat lookup costs nothing. If you enter sales by hand, nothing is sent.",
   },
   {
     question: "What is the Arkansas transfer tax?",
@@ -65,13 +65,14 @@ export default function HomeValueCalculatorPage() {
             <span className="text-fg-secondary">Start with what sold nearby.</span>
           </h1>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-fg-strong md:text-lg">
-            Enter a few recent sales, get a price range for your home, then see
-            what you would walk away with. Buying instead? The second tab
+            Look up your address to find nearby sales, or enter a few you
+            know. Get a price range for your home, then see what you would
+            walk away with. Buying instead? The second tab
             figures a monthly payment.
           </p>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-fg-secondary">
-            This is math on the sales you enter, not an appraisal and not a
-            broker&apos;s price opinion.
+            This is math on recent sales near you. This is not an appraisal or
+            a broker&apos;s price opinion.
           </p>
         </div>
       </section>

@@ -17,7 +17,7 @@ export function GET() {
     "",
     "## For sellers",
     `- [For sale by owner](${SITE}/fsbo): What a homeowner selling without an agent gets from us: photos back within 24 hours, a measured 2D floor plan, full rights to use both on any listing site, with prices.`,
-    `- [Home value and net proceeds calculator](${SITE}/home-value-calculator): Free browser calculator that estimates a price range from the comparable sales you enter, net proceeds, and a monthly payment. Not an appraisal.`,
+    `- [Home value and net proceeds calculator](${SITE}/home-value-calculator): Free calculator for Arkansas homes: a price range from nearby sales it looks up for an address (or sales you enter), net proceeds, and a monthly payment. Not an appraisal.`,
     "",
   ];
   return new Response(lines.join("\n"), {

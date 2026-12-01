@@ -1,0 +1,17 @@
+{
+  "400": {
+    "status": 400,
+    "error": "resource/bad-request",
+    "message": "The provided address '1234 Main St' could not be parsed or geolocated"
+  },
+  "403": {
+    "status": 403,
+    "error": "billing/subscription-inactive",
+    "message": "The provided API key is not associated with an active API subscription. View subscription status on your API dashboard: https://app.rentcast.io/app/api"
+  },
+  "429": {
+    "status": 429,
+    "error": "auth/rate-limit-exceeded",
+    "message": "The rate limit of 20 requests per second has been exceeded"
+  }
+}

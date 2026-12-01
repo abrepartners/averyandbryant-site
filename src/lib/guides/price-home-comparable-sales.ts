@@ -1,4 +1,4 @@
-import { AR_TRANSFER_TAX_TEXT } from "@/lib/transfer-tax";
+import { AR_TRANSFER_TAX_TEXT } from "../transfer-tax";
 import type { Guide } from "./types";
 
 // Fannie Mae sets 12 months, straight-line distance and similarity in site,
@@ -23,7 +23,7 @@ export const priceHomeComparableSales: Guide = {
       cites: ["fannie"],
     },
     {
-      text: "Our free calculator runs that math on the sales you enter. It is not an appraisal.",
+      text: "Our free calculator runs that math on nearby sales it looks up for your address, or on sales you enter yourself. It is not an appraisal.",
       cites: ["ab-calculator"],
     },
   ],
@@ -69,6 +69,20 @@ export const priceHomeComparableSales: Guide = {
       ],
     },
     {
+      id: "which-sales",
+      question: "Which sales should I pick?",
+      answer:
+        "Our rule of thumb, not an appraisal standard: homes sold in the last 3 to 6 months, within about a mile, within about 20 percent of your home's size, with similar bedrooms and bathrooms. If you find fewer than three, widen the distance or the time window one step at a time, and note that you did.",
+      cites: ["ab-calculator"],
+      blocks: [
+        {
+          kind: "p",
+          text: "The calculator's address lookup follows the same rule: about a mile and 6 months first, then up to 2 miles and 9 months, then up to 3 miles and 12 months, and it says on screen when it widened.",
+          cites: ["ab-calculator"],
+        },
+      ],
+    },
+    {
       id: "records",
       question: "Where can I find sale records in Arkansas?",
       answer:
@@ -86,14 +100,14 @@ export const priceHomeComparableSales: Guide = {
       id: "run-numbers",
       question: "How do I run my numbers?",
       answer:
-        "Enter your square feet and three to six recent sales in our calculator. It shows each sale's price per square foot, a low, middle and high range for your home, and what you would walk away with after your payoff and costs. Nothing you type leaves your browser.",
+        "Enter your square feet, then look up your address to find nearby sales or enter three to six recent sales yourself. The calculator shows each sale's price per square foot, a low, middle and high range for your home, and what you would walk away with after your payoff and costs. Your numbers stay in your browser; only an address you choose to look up is sent to our data providers, to find nearby sales.",
       cites: ["ab-calculator"],
       blocks: [
         {
           kind: "steps",
           items: [
             "Enter your home's square feet.",
-            "Enter three to six recent sales: sold price and square feet for each.",
+            "Look up your address to find nearby sales, or enter three to six recent sales by hand: sold price and square feet for each.",
             "Choose a condition adjustment: needs work, about the same, or more updated.",
             "Read the low, middle and high figures and how they were worked out.",
             "Add your mortgage payoff and costs to see what you would walk away with.",
