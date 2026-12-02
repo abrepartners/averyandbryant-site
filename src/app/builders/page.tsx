@@ -1,6 +1,6 @@
 import { FaqSection } from "@/components/faq-section";
 import { buildersPricing } from "@/lib/pricing";
-import { consultUrl } from "@/lib/consult";
+import { serviceCallUrl } from "@/lib/service-calls";
 import { ProcessFilm } from "@/components/builders/process-film";
 import { ProofSlots } from "@/components/builders/proof-slots";
 import { BuilderOffers } from "@/components/builders/builder-offers";
@@ -27,7 +27,7 @@ export const metadata = {
 
 export default function BuildersPage() {
   const { packages, guarantee } = buildersPricing;
-  const consultHref = consultUrl("builders");
+  const consultHref = serviceCallUrl("builders");
 
   return (
     <div data-page="builders">

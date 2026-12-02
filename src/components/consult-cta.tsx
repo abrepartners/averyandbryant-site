@@ -10,6 +10,7 @@ type ConsultCTAProps = {
    * "studio", "branding". Prefills into the consult form.
    */
   interest: string;
+  href?: string;
   /**
    * Optional headline override. Default copy adapts to a generic case.
    */
@@ -27,12 +28,13 @@ type ConsultCTAProps = {
 
 export function ConsultCTA({
   interest,
+  href,
   headline,
   subhead,
   service = "consult",
 }: ConsultCTAProps) {
   const cal = CALENDARS[service];
-  const url = calendarUrlFor(service, interest);
+  const url = href ?? calendarUrlFor(service, interest);
 
   return (
     <section

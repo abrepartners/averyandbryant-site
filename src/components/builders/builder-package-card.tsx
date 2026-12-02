@@ -2,7 +2,7 @@
 
 import type { Package } from "@/lib/pricing";
 import { OrderLink } from "@/components/order-link";
-import { consultUrl } from "@/lib/consult";
+import { serviceCallUrl } from "@/lib/service-calls";
 
 /**
  * One builder package with its full stack. Names, prices and line values all
@@ -146,7 +146,7 @@ export function PackageCard({
       <div className="mt-auto pt-4">
         {isCall ? (
           <a
-            href={consultUrl("builders")}
+            href={serviceCallUrl("builders")}
             target="_blank"
             rel="noopener noreferrer"
             className={ctaClass}

@@ -7,7 +7,7 @@ import { PackageCard } from "@/components/pricing/package-card";
 import { AddOnsGrid } from "@/components/pricing/add-ons-grid";
 import { GuaranteeBadge } from "@/components/pricing/guarantee-badge";
 import { multiFamilyPricing } from "@/lib/pricing";
-import { consultUrl } from "@/lib/consult";
+import { serviceCallUrl } from "@/lib/service-calls";
 import { VideoRows } from "@/components/portfolio-videos";
 import { multiFamilyVideos } from "@/lib/portfolio-videos";
 
@@ -175,7 +175,7 @@ export default function MultiFamilyPage() {
               </p>
             </div>
             <a
-              href={consultUrl("multi-family")}
+              href={serviceCallUrl("multifamily")}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center justify-center rounded bg-crimson px-8 py-4 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)] md:justify-self-end"
@@ -284,6 +284,7 @@ export default function MultiFamilyPage() {
       <FaqSection faqs={faqs} />
 
       <ConsultCTA
+        href={serviceCallUrl("multifamily")}
         interest="multi-family"
         headline="Planning a lease-up or refresh?"
         subhead="Multi-family scope varies a lot by property size, amenity count, and timeline. A free call right-sizes the shoot, quotes one-off photography by square footage, and covers monthly content programs."

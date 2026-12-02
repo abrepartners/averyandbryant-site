@@ -10,7 +10,7 @@ import {
   commercialSpecialty,
   commercialGuarantee,
 } from "@/lib/pricing";
-import { consultUrl } from "@/lib/consult";
+import { serviceCallUrl } from "@/lib/service-calls";
 import { PortfolioVideos } from "@/components/portfolio-videos";
 
 export const metadata = {
@@ -195,7 +195,7 @@ export default function CommercialPage() {
               </p>
             </div>
             <a
-              href={consultUrl("commercial")}
+              href={serviceCallUrl("commercial")}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center justify-center rounded bg-crimson px-8 py-4 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)] md:justify-self-end"
@@ -259,6 +259,7 @@ export default function CommercialPage() {
               <PackageCard
                 key={pkg.name}
                 pkg={pkg}
+                callHref={serviceCallUrl("commercial")}
                 interest="commercial"
                 ctaHref={QUOTE_EMAIL}
                 ctaLabel={pkg.ctaMode === "call" ? undefined : "Request a quote by email"}
@@ -348,6 +349,7 @@ export default function CommercialPage() {
       <FaqSection faqs={faqs} />
 
       <ConsultCTA
+        href={serviceCallUrl("commercial")}
         interest="commercial"
         headline="Not sure which track you are on?"
         subhead="Listing a property, or a business that needs content every month: the free call sorts that out, sizes any one-off photography to your square footage, and ends with a written quote."
