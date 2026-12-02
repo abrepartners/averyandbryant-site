@@ -5,7 +5,7 @@ import { Eyebrow } from "@/components/eyebrow";
 import { FaqSection } from "@/components/faq-section";
 import { BeforeAfter } from "@/components/before-after";
 import { realEstatePricing } from "@/lib/pricing";
-import { CALENDARS, consultUrl } from "@/lib/consult";
+import { SERVICE_CALLS, serviceCallUrl } from "@/lib/service-calls";
 
 // For sale by owner. Every claim on this page comes from Thomas (2026-12-01)
 // or is already on the site. Prices read from realEstatePricing, which mirrors
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 const GOOGLE_REVIEW_COUNT = 134;
 
 const ORDER_HREF = "/book/home";
-const CALL_HREF = consultUrl("fsbo");
+const CALL_HREF = serviceCallUrl("fsbo");
 
 const btnPrimary =
   "inline-flex min-h-[44px] items-center justify-center rounded bg-crimson px-8 py-3.5 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)]";
@@ -166,7 +166,7 @@ export default function FsboPage() {
                 Book your shoot
               </Link>
               <a href={CALL_HREF} target="_blank" rel="noopener noreferrer" className={btnConsult}>
-                {CALENDARS.consult.label}
+                {SERVICE_CALLS.fsbo.label}
               </a>
             </div>
             <p className="mt-5 text-sm text-fg-secondary">
@@ -406,7 +406,7 @@ export default function FsboPage() {
               <div className="inline-flex items-center gap-3">
                 <span aria-hidden="true" className="h-px w-8 bg-amber-300" />
                 <span className="text-[10px] font-medium uppercase tracking-[0.25em] text-amber-200/90">
-                  Free 30-min call
+                  {SERVICE_CALLS.fsbo.eyebrow}
                 </span>
               </div>
               <h2 className="mt-5 font-display text-[clamp(24px,4vw,36px)] font-light tracking-tight text-fg">
@@ -419,7 +419,7 @@ export default function FsboPage() {
             </div>
             <div className="flex flex-col gap-3 md:items-end">
               <a href={CALL_HREF} target="_blank" rel="noopener noreferrer" className={btnConsult}>
-                {CALENDARS.consult.label}
+                {SERVICE_CALLS.fsbo.label}
               </a>
               <p className="text-xs text-fg-secondary md:text-right">
                 Or call (501) 502-2925
