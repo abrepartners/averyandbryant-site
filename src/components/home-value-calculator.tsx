@@ -268,6 +268,10 @@ function SellingTab() {
   const [homeSqft, setHomeSqft] = useState("");
   const [beds, setBeds] = useState("");
   const [baths, setBaths] = useState("");
+  const [yearBuilt, setYearBuilt] = useState("");
+  const [factsOpen, setFactsOpen] = useState(true);
+  const touched = useRef(new Set<string>());
+  const resultsRef = useRef<HTMLDivElement>(null);
   const [adjust, setAdjust] = useState("0");
   const nextKey = useRef(3);
   const [rows, setRows] = useState<CompRow[]>(
@@ -278,7 +282,7 @@ function SellingTab() {
   const [payoff, setPayoff] = useState("");
   const [buyerPct, setBuyerPct] = useState("0");
   const [listingPct, setListingPct] = useState("0");
-  const [closingPct, setClosingPct] = useState("1");
+  const [closingPct, setClosingPct] = useState("");
   const [taxRate, setTaxRate] = useState(AR_TRANSFER_RATE);
   const [taxShare, setTaxShare] = useState("");
   const [comparePct, setComparePct] = useState("");
@@ -317,11 +321,13 @@ function SellingTab() {
       const data = await res.json();
       if (data?.mode === "live" && data.payload) {
         setLookup({ status: "live", payload: data.payload, cached: Boolean(data.cached) });
-        const subj = (data.payload as LookupPayload).estimate?.subject;
+        const subj = (data.payload as LookupPayload).subjectFacts;
         if (subj) {
-          if (!homeSqft && subj.sqft) setHomeSqft(subj.sqft.toLocaleString("en-US"));
-          if (!beds && subj.beds != null) setBeds(String(subj.beds));
-          if (!baths && subj.baths != null) setBaths(String(subj.baths));
+          if (!touched.current.has("sqft") && subj.squareFootage != null) setHomeSqft(num(subj.squareFootage));
+          if (!touched.current.has("beds") && subj.bedrooms != null) setBeds(String(subj.bedrooms));
+          if (!touched.current.has("baths") && subj.bathrooms != null) setBaths(String(subj.bathrooms));
+          if (!touched.current.has("year") && subj.yearBuilt != null) setYearBuilt(String(subj.yearBuilt));
+          setFactsOpen(!subj.squareFootage);
         }
       } else {
         setLookup({
@@ -406,11 +412,12 @@ function SellingTab() {
               />
             </label>
           </div>
+          <p className="mt-2 text-xs text-amber-200">Arkansas addresses only</p>
           <p id="lookup-privacy" className="mt-2 text-xs leading-relaxed text-fg-secondary">
-            Arkansas addresses only. The address is sent to our data providers
+            The address is sent to our data providers
             (the U.S. Census Bureau&apos;s address finder and RentCast) to find
             nearby sales. We keep the result for 30 days so a repeat lookup
-            costs nothing. Prefer not to? Enter sales by hand below.
+            costs nothing. Enter your square feet, beds and baths for an accurate range.
           </p>
           {lookup.status === "manual" && (
             <p role="status" className="mt-3 rounded border border-white/10 p-3 text-sm text-fg-strong" data-lookup-message>
@@ -418,17 +425,29 @@ function SellingTab() {
             </p>
           )}
         </form>
-        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
+        {lookup.status !== "idle" && lookup.status !== "loading" && (
+          <button type="button" onClick={() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} className="mb-4 min-h-[44px] text-sm text-crimson-text underline md:hidden">Scroll down to see your results</button>
+        )}
+        {!factsOpen && home && (
+          <div className="flex flex-wrap items-center gap-3 border-t border-white/10 py-4 text-sm text-fg-strong">
+            <p>{`From the county record: ${num(home)} sq ft${beds ? `, ${beds} bed` : ""}${baths ? `, ${baths} bath` : ""}${yearBuilt ? `, built ${yearBuilt}` : ""}.`}</p>
+            <button type="button" onClick={() => setFactsOpen(true)} className="min-h-[44px] min-w-[44px] text-crimson-text underline">Edit</button>
+          </div>
+        )}
+        <div hidden={!factsOpen && Boolean(home)}>
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
           <NumField
             id="home-sqft"
             label="Square feet"
             value={homeSqft}
-            onChange={setHomeSqft}
+            onChange={(v) => { touched.current.add("sqft"); setHomeSqft(v); }}
             placeholder="e.g. 2,000"
             hint="Heated living area."
           />
-          <NumField id="home-beds" label="Beds" optional value={beds} onChange={setBeds} />
-          <NumField id="home-baths" label="Baths" optional value={baths} onChange={setBaths} />
+          <NumField id="home-beds" label="Beds" optional value={beds} onChange={(v) => { touched.current.add("beds"); setBeds(v); }} />
+          <NumField id="home-baths" label="Baths" optional value={baths} onChange={(v) => { touched.current.add("baths"); setBaths(v); }} />
+          <NumField id="home-year" label="Year built" optional value={yearBuilt} onChange={(v) => { touched.current.add("year"); setYearBuilt(v); }} hint="For reference only." />
+        </div>
         </div>
         <div className="border-t border-white/10 py-4">
           <p id="condition-label" className="text-sm text-fg-strong">
@@ -467,7 +486,7 @@ function SellingTab() {
                 {selection.message}
               </p>
               {!home && (
-                <p className="mt-3 text-sm text-fg-strong">Enter your square feet to see your range.</p>
+                <p className="mt-3 text-sm text-fg-strong">Enter your square feet, beds and baths for an accurate range.</p>
               )}
               {selection.comps.length > 0 && <NearbySales comps={selection.comps} payload={payload} />}
               {usingLookup && (
@@ -617,7 +636,7 @@ function SellingTab() {
       </div>
 
       {/* result */}
-      <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+      <div ref={resultsRef} className="min-w-0 scroll-mt-24 lg:sticky lg:top-28 lg:self-start">
         <Panel>
           <Label>Estimated range for your home</Label>
           <div aria-live="polite">
@@ -647,11 +666,10 @@ function SellingTab() {
               </>
             ) : (
               <p className="mt-3 text-sm leading-relaxed text-fg-strong">
-                Your range shows here once your square feet and at least {MIN_COMPS}{" "}
-                sales are in.
+                {!home ? "Enter your square feet, beds and baths for an accurate range." : `Your range shows here once at least ${MIN_COMPS} sales are in.`}
               </p>
             )}
-            {started && result.warnings.length > 0 && (
+            {home && started && result.warnings.length > 0 && (
               <ul className="mt-4 space-y-1.5 text-xs leading-relaxed text-crimson-text">
                 {result.warnings.map((w) => (
                   <li key={w}>{w}</li>
@@ -659,7 +677,7 @@ function SellingTab() {
               </ul>
             )}
           </div>
-          {payload?.estimate && (
+          {home && payload?.estimate && (
             <div className="mt-5 border-t border-white/10 pt-4" data-rentcast-estimate>
               <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-fg-secondary">
                 RentCast&apos;s own estimate
@@ -708,6 +726,7 @@ function SellingTab() {
               <NumField
                 id="net-payoff"
                 label="Mortgage payoff"
+                optional
                 prefix="$"
                 value={payoff}
                 onChange={setPayoff}
@@ -729,11 +748,12 @@ function SellingTab() {
                 suffix="%"
                 value={listingPct}
                 onChange={setListingPct}
-                hint="0 when you sell it yourself."
+                hint="Leave at 0 if you are selling it yourself."
               />
               <NumField
                 id="net-closing"
                 label="Closing costs"
+                optional
                 suffix="% of price"
                 estimate
                 value={closingPct}
@@ -752,6 +772,7 @@ function SellingTab() {
                 <NumField
                   id="net-transfer-share"
                   label="Your share"
+                  optional
                   suffix="%"
                   value={taxShare}
                   onChange={setTaxShare}
@@ -760,6 +781,7 @@ function SellingTab() {
                 <p className="col-span-2 -mt-2 pb-4 text-xs leading-relaxed text-fg-secondary">
                   {AR_TRANSFER_TAX_TEXT}
                 </p>
+                <p className="col-span-2 pb-4 text-xs leading-relaxed text-fg-secondary">Example: Arkansas charges $3.30 per $1,000 of the sale price. On a $336,000 sale that is about $1,109 in total.</p>
               </div>
             </div>
           </div>
@@ -795,11 +817,12 @@ function SellingTab() {
               </p>
             </Panel>
             <Panel className="border-white/5">
-              <p className="text-sm text-fg-strong">Compare: the same sale with a listing agent</p>
+              <p className="text-sm text-fg-strong">Compare: what if you listed with an agent?</p>
+              <p className="mt-2 text-xs text-fg-secondary">This comparison does not change your numbers above.</p>
               <div className="mt-2 max-w-[200px]">
                 <NumField
                   id="net-compare"
-                  label="Listing agent percentage"
+                  label="Agent commission to compare"
                   suffix="%"
                   compact
                   value={comparePct}

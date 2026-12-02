@@ -72,3 +72,16 @@ test("trim includes threshold values and uses the median of an even set", () => 
   assert.equal(s.comps.length, 4);
   assert.doesNotMatch(s.message, /left out/);
 });
+
+test("bracketing adds larger sales within 30 percent and rejects outliers and wrong windows", () => {
+  const comps = [comp(150, { sqft: 1800, salePrice: 270000 }), comp(150, { sqft: 1900, salePrice: 285000 }), comp(150, { sqft: 1950, salePrice: 292500 }),
+    comp(150, { sqft: 2500, salePrice: 375000, street: "Larger" }),
+    comp(500, { sqft: 2500, salePrice: 1250000, street: "Outlier" }),
+    comp(150, { sqft: 2700, salePrice: 405000, street: "Too large" }),
+    comp(150, { sqft: 2500, salePrice: 375000, street: "Too far", lat: 35 }),
+    comp(150, { sqft: 2500, salePrice: 375000, street: "Too old", saleDate: "2024-01-01" })];
+  const s = selectComps({ source: "RentCast", fetchedAt: "2026-12-01", subject: { lat: 34.7464, lon: -92.288, label: "Fixture" }, comps, totalCount: null, estimate: null }, { sqft: 2000, beds: 3, baths: 2 });
+  assert.equal(s.tier, 1);
+  assert.equal(s.comps.length, 4);
+  assert.ok(s.comps.some((c) => c.street === "Larger"));
+});

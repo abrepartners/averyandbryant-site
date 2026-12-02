@@ -9,7 +9,7 @@ import { runLookup, MESSAGES, MONTHLY_CAP } from "../src/lib/lookup/service.ts";
 import { MemoryStore } from "../src/lib/lookup/store.ts";
 import { selectComps, tierMessage } from "../src/lib/lookup/comps.ts";
 import { checkAddress } from "../src/lib/lookup/address.ts";
-import { toSoldComp, toEstimate, fetchSold, soldSearchUrl } from "../src/lib/lookup/rentcast.ts";
+import { toSoldComp, toEstimate, fetchSold, soldSearchUrl, toSubjectFacts, fetchSubject } from "../src/lib/lookup/rentcast.ts";
 import { parseCensus } from "../src/lib/lookup/geocode.ts";
 import { periodKey } from "../src/lib/lookup/period.ts";
 import { SupabaseStore } from "../src/lib/lookup/supabase-store.ts";
@@ -32,6 +32,7 @@ function deps(store, over = {}) {
       calls.sold++;
       return { ok: true, comps: fx("rentcast-properties-little-rock-tier1.json").map(toSoldComp).filter(Boolean), totalCount: null };
     },
+    fetchSubject: async () => toSubjectFacts(fx("rentcast-properties-little-rock-tier1.json")[0]),
     fetchEstimate: async () => {
       calls.estimate++;
       return toEstimate(fx("rentcast-doc-examples/avm-value-success.json"));
@@ -125,18 +126,18 @@ test("no shared store means manual mode", async () => {
   assert.equal(r.reason, "not-ready");
 });
 
-test("first lookup costs one unit; the repeat is a free cache hit", async () => {
+test("first lookup costs two units; the repeat is a free cache hit", async () => {
   const store = new MemoryStore();
   const { d, calls } = deps(store);
   const a = await runLookup(visitor(1), CFG, d);
   assert.equal(a.mode, "live");
   assert.equal(a.cached, false);
-  assert.equal(await store.used(periodKey(NOW)), 1);
+  assert.equal(await store.used(periodKey(NOW)), 2);
   // Another visitor, same address typed differently: cache, no spend, no visitor count.
   const b = await runLookup({ address: "100 fixture lane little rock ar 72205", visitorKeys: ["ip-9", "cookie-9"] }, CFG, d);
   assert.equal(b.mode, "live");
   assert.equal(b.cached, true);
-  assert.equal(await store.used(periodKey(NOW)), 1);
+  assert.equal(await store.used(periodKey(NOW)), 2);
   assert.equal(calls.sold, 1);
   assert.ok(![...store.visitors.keys()].some((k) => k.includes("ip-9")));
 });
@@ -148,7 +149,7 @@ test("cache hit by the geocoded address also costs nothing", async () => {
   const r = await runLookup({ address: "100 Fixture Lane, Little Rock, Arkansas 72205-0001", visitorKeys: ["ip-2", "cookie-2"] }, CFG, d);
   assert.equal(r.cached, true);
   assert.equal(calls.sold, 1);
-  assert.equal(await store.used(periodKey(NOW)), 1);
+  assert.equal(await store.used(periodKey(NOW)), 2);
 });
 
 test("third lookup in a day by one visitor is refused with a friendly message", async () => {
@@ -166,8 +167,8 @@ test("third lookup in a day by one visitor is refused with a friendly message", 
   const sameIp = await runLookup({ address: "4 D St, Little Rock, AR 72205", visitorKeys: ["ip-1", "cookie-new"] }, CFG, d);
   assert.equal(sameIp.reason, "visitor-limit");
   // The fake geocoder matches every address to the same house, so the second
-  // lookup was a free cache hit by matched address: one unit spent in all.
-  assert.equal(await store.used(periodKey(NOW)), 1);
+  // lookup was a free cache hit by matched address: two units spent in all.
+  assert.equal(await store.used(periodKey(NOW)), 2);
 });
 
 test("the 46th reservation is refused and the page falls back to manual", async () => {
@@ -186,7 +187,7 @@ test("the 46th reservation is refused and the page falls back to manual", async 
   assert.equal(await store.used(period), 45);
 });
 
-test("estimate mode reserves 2 and is refused at 44 used", async () => {
+test("estimate mode reserves 3 and is refused at 44 used", async () => {
   const store = new MemoryStore();
   const period = periodKey(NOW);
   for (let i = 0; i < 44; i++) await store.reserve(period, 1, MONTHLY_CAP);
@@ -199,7 +200,7 @@ test("estimate mode reserves 2 and is refused at 44 used", async () => {
   const ok = await runLookup(visitor(4), { ...CFG, mode: "sold-and-estimate" }, d2);
   assert.equal(ok.mode, "live");
   assert.equal(ok.payload.estimate.price, 250000);
-  assert.equal(await fresh.used(period), 2);
+  assert.equal(await fresh.used(period), 3);
   assert.deepEqual([c2.sold, c2.estimate], [1, 1]);
 });
 
@@ -210,7 +211,7 @@ test("RentCast error means manual mode with a plain message; the unit stays spen
   assert.equal(r.mode, "manual");
   assert.equal(r.reason, "error");
   assert.equal(r.message, "Our data provider did not answer. Nothing was saved. Enter recent sales below.");
-  assert.equal(await store.used(periodKey(NOW)), 1);
+  assert.equal(await store.used(periodKey(NOW)), 2);
   assert.equal(store.cache.size, 0);
 });
 
@@ -329,4 +330,55 @@ test("the key never appears in any browser bundle", { skip: !existsSync(new URL(
     if (dummy) assert.ok(!t.includes(dummy), `dummy key in ${f}`);
   }
   assert.ok(files.length > 0);
+});
+
+test("subject record is an allowlist and fetch uses address with suppressed logging", async () => {
+  const raw = fx("rentcast-doc-examples/properties-success.json")[0];
+  const expected = { squareFootage: raw.squareFootage ?? null, bedrooms: raw.bedrooms ?? null, bathrooms: raw.bathrooms ?? null, yearBuilt: raw.yearBuilt ?? null, propertyType: raw.propertyType ?? null };
+  assert.deepEqual(toSubjectFacts(raw), expected);
+  const facts = await fetchSubject("fixture", ADDRESS, async (url, init) => {
+    const u = new URL(url);
+    assert.equal(u.searchParams.get("address"), ADDRESS);
+    assert.equal(u.searchParams.get("suppressLogging"), "true");
+    assert.equal(init.headers["X-Api-Key"], "fixture");
+    return Response.json([raw]);
+  });
+  assert.deepEqual(facts, expected);
+  assert.equal(await fetchSubject("fixture", ADDRESS, async () => { throw Error("offline"); }), null);
+});
+
+test("old cache reserves one unit and upgrades; subjectFacts key makes subsequent hits free", async () => {
+  const store = new MemoryStore();
+  const { d, calls } = deps(store);
+  const first = await runLookup(visitor(), CFG, d);
+  const old = { ...first.payload };
+  delete old.subjectFacts;
+  await store.putCache([checkAddress(ADDRESS).key], old, new Date("2027-01-01"));
+  const upgraded = await runLookup(visitor(2), CFG, d);
+  assert.equal(upgraded.cached, true);
+  assert.ok(upgraded.payload.subjectFacts.squareFootage);
+  assert.equal(await store.used(periodKey(NOW)), 3);
+  assert.equal(calls.sold, 1);
+  await runLookup(visitor(3), CFG, d);
+  assert.equal(await store.used(periodKey(NOW)), 3);
+});
+
+test("subject failure preserves comps and caches a null key for a free repeat", async () => {
+  const store = new MemoryStore();
+  const { d } = deps(store, { fetchSubject: async () => { throw Error("offline"); } });
+  const r = await runLookup(visitor(), CFG, d);
+  assert.equal(r.mode, "live");
+  assert.equal(r.payload.subjectFacts, null);
+  assert.ok(r.payload.comps.length);
+  await runLookup(visitor(2), CFG, d);
+  assert.equal(await store.used(periodKey(NOW)), 2);
+});
+
+test("two-unit fresh lookup is refused at 44 without calling providers", async () => {
+  const store = new MemoryStore();
+  await store.reserve(periodKey(NOW), 44, MONTHLY_CAP);
+  const { d, calls } = deps(store);
+  assert.equal((await runLookup(visitor(), CFG, d)).reason, "cap");
+  assert.equal(calls.sold, 0);
+  assert.equal(await store.used(periodKey(NOW)), 44);
 });

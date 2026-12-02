@@ -1,5 +1,5 @@
 import { checkAddress, normalizeAddress } from "./address";
-import type { LookupPayload, RentcastEstimate } from "./comps";
+import type { LookupPayload, RentcastEstimate, SubjectFacts } from "./comps";
 import type { GeoResult } from "./geocode";
 import { centralDay, periodKey } from "./period";
 import type { FetchOutcome } from "./rentcast";
@@ -62,6 +62,7 @@ export type LookupConfig = {
 export type LookupDeps = {
   store: LookupStore;
   geocode(address: string): Promise<GeoResult | null>;
+  fetchSubject(address: string): Promise<SubjectFacts | null>;
   fetchSold(lat: number, lon: number): Promise<FetchOutcome>;
   fetchEstimate(address: string): Promise<RentcastEstimate | null>;
   now(): Date;
@@ -95,7 +96,24 @@ export async function runLookup(
   const now = deps.now();
   try {
     const typed = await deps.store.getCache(check.key, now);
-    if (typed) return { mode: "live", cached: true, payload: typed };
+    const subject = async (address: string) => {
+      try { return await deps.fetchSubject(address); } catch { return null; }
+    };
+    const cached = async (payload: LookupPayload, keys: string[]): Promise<LookupResponse> => {
+      if (!Object.prototype.hasOwnProperty.call(payload, "subjectFacts")) {
+        const reserved = await deps.store.reserve(periodKey(now, cfg.billingDay), 1, MONTHLY_CAP);
+        if (!reserved.allowed) return manual("cap");
+        payload = { ...payload, subjectFacts: await subject(payload.subject.label) };
+      }
+      await deps.store.putCache(keys, payload, new Date(now.getTime() + CACHE_DAYS * 86400000));
+      return { mode: "live", cached: true, payload };
+    };
+    if (typed) {
+      if (Object.prototype.hasOwnProperty.call(typed, "subjectFacts")) return { mode: "live", cached: true, payload: typed };
+      const visitor = await deps.store.hitVisitor(input.visitorKeys, centralDay(now), VISITOR_DAILY_LIMIT);
+      if (!visitor.allowed) return manual("visitor-limit");
+      return await cached(typed, [check.key, normalizeAddress(typed.subject.label)]);
+    }
 
     const visitor = await deps.store.hitVisitor(input.visitorKeys, centralDay(now), VISITOR_DAILY_LIMIT);
     if (!visitor.allowed) return manual("visitor-limit");
@@ -107,13 +125,16 @@ export async function runLookup(
     const matchedKey = normalizeAddress(geo.matched);
     const matched = await deps.store.getCache(matchedKey, now);
     if (matched) {
-      await deps.store.putCache([check.key], matched, new Date(now.getTime() + CACHE_DAYS * 86400000));
-      return { mode: "live", cached: true, payload: matched };
+      return await cached(matched, [check.key, matchedKey]);
     }
 
-    const units = cfg.mode === "sold-and-estimate" ? 2 : 1;
+    const units = 2;
     const reserved = await deps.store.reserve(periodKey(now, cfg.billingDay), units, MONTHLY_CAP);
     if (!reserved.allowed) return manual("cap");
+    if (cfg.mode === "sold-and-estimate") {
+      const extra = await deps.store.reserve(periodKey(now, cfg.billingDay), 1, MONTHLY_CAP);
+      if (!extra.allowed) return manual("cap");
+    }
 
     // From here a unit is spent. RentCast bills only HTTP 200 responses, but
     // we never give units back: the counter may run slightly high, never low.
@@ -123,6 +144,7 @@ export async function runLookup(
     const estimate = cfg.mode === "sold-and-estimate" ? await deps.fetchEstimate(geo.matched) : null;
 
     const payload: LookupPayload = {
+      subjectFacts: await subject(geo.matched),
       source: "RentCast",
       fetchedAt: now.toISOString(),
       subject: { lat: geo.lat, lon: geo.lon, label: geo.matched },

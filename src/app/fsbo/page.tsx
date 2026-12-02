@@ -31,6 +31,9 @@ export const metadata: Metadata = {
   },
 };
 
+// Owner's figure, 2026-12-01
+const GOOGLE_REVIEW_COUNT = 134;
+
 const ORDER_HREF = "/book/home";
 const CALL_HREF = consultUrl("fsbo");
 
@@ -43,19 +46,18 @@ const photoFacts = [
   "Priced by the number of photos delivered. A 40 photo shoot usually comes back with a few more than 40.",
   "Back within 24 hours.",
   "Two sizes of every photo: MLS size and full resolution.",
-  "We check the weather a couple of days before the shoot and move the time if we need to.",
 ];
 
 const ownershipFacts = [
   "Full rights to use your photos and floor plan on any listing site.",
-  "List with an agent later? Forward them your delivery link. Nothing to pay again.",
-  "We work with more than 400 agents in Central Arkansas, so handing your media to one is easy.",
+  "Hire an agent later? Send them your delivery link.",
+  "More than 400 Central Arkansas agents already work with us.",
 ];
 
 const floorPlanVersions = [
-  "Clean, with no labels or dimensions",
-  "With dimensions",
-  "With dimensions and room names",
+  { file: "clean", caption: "Clean", alt: "2D floor plan of a single story home without labels or dimensions, drawn by Avery & Bryant" },
+  { file: "dimensions", caption: "With dimensions", alt: "2D floor plan of a single story home with room dimensions, drawn by Avery & Bryant" },
+  { file: "dimensions-room-names", caption: "Dimensions and room names", alt: "2D floor plan of a single story home with room dimensions and room names, drawn by Avery & Bryant" },
 ];
 
 const extras = [
@@ -84,6 +86,10 @@ const cleanupPair = [
 
 const faqs = [
   {
+    question: "What if I hire an agent later?",
+    answer: "Forward them your delivery link. They can use the same photos and floor plan, and there is nothing to pay again.",
+  },
+  {
     question: "Can I use the photos on any listing site?",
     answer:
       "Yes. You get full rights to use your photos and floor plan on any listing site. If you later list with an agent, forward them your delivery link and they can use the same media. There is nothing to pay again.",
@@ -96,7 +102,7 @@ const faqs = [
   {
     question: "How is the floor plan measured?",
     answer:
-      "We measure the home ourselves with phone-based mapping, which is about 95 to 98 percent accurate. It is a marketing floor plan, not a survey or an appraisal measurement. You get three versions: clean, with dimensions, and with dimensions and room names.",
+      "We measure the home ourselves. It is a marketing floor plan, not a survey or an appraisal measurement. You get three versions: clean, with dimensions, and with dimensions and room names.",
   },
   {
     question: "My pool is covered and the yard is dormant. Can you help?",
@@ -163,6 +169,9 @@ export default function FsboPage() {
                 {CALENDARS.consult.label}
               </a>
             </div>
+            <p className="mt-5 text-sm text-fg-secondary">
+              Central Arkansas <Link href="/zillow-showcase" className="underline underline-offset-2">Zillow Showcase provider</Link>, backed by {GOOGLE_REVIEW_COUNT} five-star Google reviews.
+            </p>
           </div>
           <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-white/5 bg-[#111]">
             <Image
@@ -177,29 +186,60 @@ export default function FsboPage() {
         </div>
       </section>
 
-      {/* Photos */}
       <section className="border-b border-white/5 py-20 md:py-28">
-        <div className="mx-auto grid max-w-[1280px] gap-12 px-6 md:px-12 lg:grid-cols-2 lg:items-center">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.3em] text-crimson-text">
-              Listing photos
-            </p>
-            <h2 className="mt-4 font-display text-[clamp(28px,5vw,44px)] font-light tracking-tight text-fg">
-              Fast, sharp, and sized for every site.
-            </h2>
-            <div className="mt-8">
+        <div className="mx-auto max-w-[1280px] space-y-4 px-6 md:px-12">
+          <details open className="group rounded border border-white/5 bg-card hover:border-crimson/20 [&[open]]:border-crimson/20">
+            <summary className="min-h-[44px] cursor-pointer px-6 py-5 text-fg">
+              <span className="block font-display text-xl">Step 1: Photos</span>
+              <span className="text-sm text-fg-secondary">Fast, sharp, and sized for every site.</span>
+            </summary>
+            <div className="grid gap-8 px-6 pb-6 lg:grid-cols-2">
               <Bullets items={photoFacts} />
+              <div className="relative aspect-[3/2] overflow-hidden rounded-lg">
+                <Image src="/images/services/photos/white-kitchen-little-rock.jpg" alt="White kitchen in a Little Rock home photographed by Avery & Bryant" fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
+              </div>
             </div>
-          </div>
-          <div className="relative aspect-[3/2] overflow-hidden rounded-lg border border-white/5 bg-[#111]">
-            <Image
-              src="/images/services/photos/white-kitchen-little-rock.jpg"
-              alt="White kitchen in a Little Rock home photographed by Avery & Bryant"
-              fill
-              sizes="(min-width: 1024px) 560px, 100vw"
-              className="object-cover"
-            />
-          </div>
+          </details>
+          <details className="group rounded border border-white/5 bg-card hover:border-crimson/20 [&[open]]:border-crimson/20">
+            <summary className="min-h-[44px] cursor-pointer px-6 py-5 text-fg">
+              <span className="block font-display text-xl">Step 2: Floor plan</span>
+              <span className="text-sm text-fg-secondary">Measured by us. Three versions.</span>
+            </summary>
+            <div className="px-6 pb-6">
+              <div className="grid gap-6 md:grid-cols-3">
+                {floorPlanVersions.map((plan) => (
+                  <figure key={plan.file} className="min-w-0">
+                    <a href={`/images/services/floor-plans/floor-plan-sample-${plan.file}.jpg`} target="_blank" rel="noopener noreferrer" className="relative block aspect-[4/3] overflow-hidden rounded bg-white">
+                      <Image src={`/images/services/floor-plans/floor-plan-sample-${plan.file}.jpg`} alt={plan.alt} fill sizes="(min-width: 768px) 360px, 100vw" className="object-contain" />
+                    </a>
+                    <figcaption className="mt-3 text-sm text-fg-strong">{plan.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+              <p className="mt-6 text-sm text-crimson-text">A marketing floor plan, not a survey or appraisal.</p>
+            </div>
+          </details>
+          <details className="group rounded border border-white/5 bg-card hover:border-crimson/20 [&[open]]:border-crimson/20">
+            <summary className="min-h-[44px] cursor-pointer px-6 py-5 text-fg">
+              <span className="block font-display text-xl">Step 3: Edits</span>
+              <span className="text-sm text-fg-secondary">Small distractions gone. Wrong season fixed.</span>
+            </summary>
+            <div className="space-y-8 px-6 pb-6">
+              <div className="max-w-3xl">
+                <h3 className="font-display text-xl text-fg">Cleanup edits</h3>
+                <p className="mt-3 text-sm leading-relaxed text-fg-secondary">We remove small things like trash cans and driveway stains in our own app, <Link href="/vellum" className="underline underline-offset-2">Vellum</Link>, usually at no extra charge unless major changes are needed.</p>
+                <div className="mt-6 min-w-0">
+                  <BeforeAfter pairs={cleanupPair} sizes="(min-width: 1024px) 700px, 100vw" />
+                  <p className="mt-3 text-xs text-fg-secondary">A cleanup edit. Drag the line to compare.</p>
+                </div>
+              </div>
+              <div className="max-w-3xl">
+                <h3 className="font-display text-xl text-fg">The seasonal fix</h3>
+                <p className="mt-3 text-sm leading-relaxed text-fg-secondary">Pool covered or yard dormant? Send us your own photos of it in season and we can recreate that look in the listing photos. You get both the as-shot and the edited versions, and edited images are labelled as edited.</p>
+                {/* // TODO(asset): real exterior seasonal before/after (covered pool, dormant yard) */}
+              </div>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -210,90 +250,12 @@ export default function FsboPage() {
             Yours to use
           </p>
           <h2 className="mt-4 max-w-3xl font-display text-[clamp(28px,5vw,44px)] font-light tracking-tight text-fg">
-            Pay once. Use it anywhere.{" "}
-            <span className="text-fg-secondary">Even if you hire an agent later.</span>
+            Pay once. Use it anywhere.
           </h2>
           <div className="mt-10 max-w-3xl">
             <Bullets items={ownershipFacts} />
           </div>
-          <p className="mt-8 max-w-3xl text-sm text-fg-secondary">
-            We&apos;re a{" "}
-            <Link href="/zillow-showcase" className="text-fg-strong underline underline-offset-2 hover:text-white">
-              Zillow Showcase provider
-            </Link>
-            .
-          </p>
-        </div>
-      </section>
 
-      {/* Floor plan */}
-      <section className="border-b border-white/5 py-20 md:py-28">
-        <div className="mx-auto grid max-w-[1280px] gap-12 px-6 md:px-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.3em] text-crimson-text">
-              2D floor plan
-            </p>
-            <h2 className="mt-4 font-display text-[clamp(28px,5vw,44px)] font-light tracking-tight text-fg">
-              Measured by us. Three versions.
-            </h2>
-            <div className="mt-8">
-              <Bullets items={floorPlanVersions} />
-            </div>
-            <p className="mt-6 max-w-lg text-sm leading-relaxed text-fg-secondary">
-              We measure the home ourselves with phone-based mapping, about 95
-              to 98 percent accurate. It is a marketing floor plan, not a survey
-              or an appraisal measurement.
-            </p>
-          </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-white/5 bg-white">
-            <Image
-              src="/images/services/floor-plans/floor-plan-2d-single-story.jpg"
-              alt="2D floor plan of a single story home with room names and dimensions, drawn by Avery & Bryant"
-              fill
-              sizes="(min-width: 1024px) 600px, 100vw"
-              className="object-contain"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Edits */}
-      <section className="border-b border-white/5 py-20 md:py-28">
-        <div className="mx-auto max-w-[1280px] px-6 md:px-12">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-crimson-text">
-            Edits
-          </p>
-          <h2 className="mt-4 max-w-3xl font-display text-[clamp(28px,5vw,44px)] font-light tracking-tight text-fg">
-            Small distractions gone.{" "}
-            <span className="text-fg-secondary">Wrong season fixed.</span>
-          </h2>
-          <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:items-start">
-            <div className="space-y-8">
-              <div>
-                <h3 className="font-display text-xl font-medium text-fg">Cleanup edits</h3>
-                <p className="mt-3 text-sm leading-relaxed text-fg-secondary md:text-base">
-                  Trash cans, driveway stains and small distractions are removed
-                  in our own app, Vellum, usually at no extra charge unless major
-                  changes are needed.
-                </p>
-              </div>
-              <div>
-                <h3 className="font-display text-xl font-medium text-fg">The seasonal fix</h3>
-                <p className="mt-3 text-sm leading-relaxed text-fg-secondary md:text-base">
-                  Pool covered or yard dormant? Send us your own photos of it in
-                  season and we can recreate that look in the listing photos. You
-                  receive both the as-shot and the edited versions, and edited
-                  images are labelled as edited.
-                </p>
-              </div>
-            </div>
-            <div className="min-w-0">
-              <BeforeAfter pairs={cleanupPair} sizes="(min-width: 1024px) 700px, 100vw" />
-              <p className="mt-3 text-xs text-fg-secondary">
-                A cleanup edit. Drag the line to compare.
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -395,6 +357,8 @@ export default function FsboPage() {
               </div>
             ))}
           </div>
+
+          <p className="mt-6 text-sm text-fg-strong">Every package comes with your own property web page.</p>
 
           {(floorPlan || tour) && (
             <dl className="mt-8 grid max-w-2xl gap-x-10 sm:grid-cols-2">

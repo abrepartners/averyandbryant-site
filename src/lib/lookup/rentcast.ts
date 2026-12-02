@@ -1,4 +1,4 @@
-import type { LookupPayload, RentcastEstimate, SoldComp } from "./comps";
+import type { LookupPayload, RentcastEstimate, SoldComp, SubjectFacts } from "./comps";
 import { FETCH_RADIUS_MILES, FETCH_SALE_DAYS } from "./comps";
 
 /**
@@ -149,3 +149,28 @@ export function toEstimate(b: RawAvm): RentcastEstimate | null {
 }
 
 export type { LookupPayload };
+
+/** Explicit allowlist: no owner, tax, mailing or sale history fields survive. */
+export function toSubjectFacts(r: RawRecord): SubjectFacts {
+  const number = (v: unknown) => typeof v === "number" && Number.isFinite(v) ? v : null;
+  return {
+    squareFootage: number(r.squareFootage), bedrooms: number(r.bedrooms),
+    bathrooms: number(r.bathrooms), yearBuilt: number(r.yearBuilt),
+    propertyType: typeof r.propertyType === "string" ? r.propertyType : null,
+  };
+}
+
+export async function fetchSubject(apiKey: string, address: string, fetchImpl: typeof fetch = fetch): Promise<SubjectFacts | null> {
+  const q = new URLSearchParams({ address, suppressLogging: "true" });
+  try {
+    const res = await fetchImpl(`${RENTCAST_BASE}/properties?${q}`, {
+      headers: { Accept: "application/json", "X-Api-Key": apiKey },
+      cache: "no-store", signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return Array.isArray(rows) && rows[0] ? toSubjectFacts(rows[0]) : null;
+  } catch {
+    return null;
+  }
+}

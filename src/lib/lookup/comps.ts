@@ -9,6 +9,13 @@
  * rules whenever the home's figure is known.
  */
 
+export const BRACKET_SIZE_TOLERANCE = 0.3;
+
+export type SubjectFacts = {
+  squareFootage: number | null; bedrooms: number | null; bathrooms: number | null;
+  yearBuilt: number | null; propertyType: string | null;
+};
+
 export const MIN_SALE_PRICE = 20_000;
 export const MIN_PRICE_PER_SQFT = 40;
 export const MAX_PRICE_PER_SQFT = 600;
@@ -41,6 +48,7 @@ export type RentcastEstimate = {
 
 /** What we cache and send to the browser. Never contains owner names. */
 export type LookupPayload = {
+  subjectFacts?: SubjectFacts | null;
   source: "RentCast";
   /** ISO timestamp of the RentCast request. */
   fetchedAt: string;
@@ -143,6 +151,25 @@ export function selectComps(p: LookupPayload, home: Home): Selection {
       const kept = hits.filter((c) => c.ppsf >= OUTLIER_LOW_FACTOR * median && c.ppsf <= OUTLIER_HIGH_FACTOR * median);
       dropped = hits.length - kept.length;
       hits = kept;
+    }
+    if (home.sqft && hits.length > 0) {
+      const size = home.sqft;
+      const smaller = hits.every((c) => c.sqft! < size);
+      const larger = hits.every((c) => c.sqft! > size);
+      if (smaller || larger) {
+        const prices = hits.map((c) => c.ppsf).sort((a, b) => a - b);
+        const m = Math.floor(prices.length / 2);
+        const median = prices.length % 2 ? prices[m] : (prices[m - 1] + prices[m]) / 2;
+        const brackets = base.filter((c) =>
+          c.distance <= t.miles && c.daysAgo <= t.days &&
+          (smaller ? c.sqft! > size : c.sqft! < size) &&
+          Math.abs(c.sqft! - size) / size <= BRACKET_SIZE_TOLERANCE &&
+          (home.beds == null || c.beds == null || Math.abs(c.beds - home.beds) <= 1) &&
+          (home.baths == null || c.baths == null || Math.abs(c.baths - home.baths) <= 1) &&
+          c.ppsf >= OUTLIER_LOW_FACTOR * median && c.ppsf <= OUTLIER_HIGH_FACTOR * median
+        ).sort((a, b) => a.distance - b.distance).slice(0, 2);
+        hits = [...hits.slice(0, MAX_SHOWN_COMPS - brackets.length), ...brackets];
+      }
     }
     last = hits;
     if (hits.length >= MIN_LOOKUP_COMPS) {

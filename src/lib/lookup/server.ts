@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { parseCensus, geocode } from "./geocode";
-import { fetchEstimate, fetchSold, toEstimate, toSoldComp } from "./rentcast";
+import { fetchEstimate, fetchSold, fetchSubject, toSubjectFacts, toEstimate, toSoldComp } from "./rentcast";
 import { MemoryStore, type LookupStore } from "./store";
 import { SupabaseStore } from "./supabase-store";
 import type { LookupConfig, LookupDeps, LookupMode } from "./service";
@@ -15,7 +15,7 @@ import type { SoldComp } from "./comps";
  *   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, LOOKUP_DB_TOKEN   the shared counter and cache
  *   LOOKUP_HASH_SALT            salt for visitor hashes
  *   RENTCAST_BILLING_DAY        day of month the RentCast plan renews (default 1)
- *   RENTCAST_LOOKUP_MODE        "sold" (1 request, default) or "sold-and-estimate" (2)
+ *   RENTCAST_LOOKUP_MODE        "sold" (2 requests, default) or "sold-and-estimate" (3)
  *   RENTCAST_FAKE               "tier1" or "tier2": fixture data for local tests.
  *                               Ignored when VERCEL_ENV is production or preview.
  */
@@ -82,6 +82,7 @@ export function lookupDeps(store: LookupStore): LookupDeps {
           .map((c) => ({ ...c, saleDate: shift(c.saleDate) })),
         totalCount: null,
       }),
+      fetchSubject: async () => toSubjectFacts((fixture("rentcast-properties-little-rock-tier1.json") as never[])[0]),
       fetchEstimate: async () =>
         toEstimate(fixture("rentcast-doc-examples/avm-value-success.json") as never),
     };
@@ -92,6 +93,7 @@ export function lookupDeps(store: LookupStore): LookupDeps {
     now: () => new Date(),
     geocode: (a) => geocode(a),
     fetchSold: (lat, lon) => fetchSold(key, lat, lon),
+    fetchSubject: (a) => fetchSubject(key, a),
     fetchEstimate: (a) => fetchEstimate(key, a),
   };
 }
