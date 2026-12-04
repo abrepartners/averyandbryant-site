@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEPOSIT_COPY } from "@/lib/booking-paths";
 import { Eyebrow } from "@/components/eyebrow";
 import { HomeBooking, type BookingPackage } from "@/components/home-booking";
 import { getLiveProducts, sizeTiers, type ProductKey } from "@/lib/live-prices";
@@ -93,13 +94,16 @@ export default async function BookHomePage({ searchParams }: { searchParams: Pro
           {packages.length > 0 ? (
             <HomeBooking packages={packages} singles={singles} initialPackage={selected.package} />
           ) : (
-            <p className="rounded-lg border border-white/5 bg-card p-8 text-fg-secondary">
+            <div className="rounded-lg border border-white/5 bg-card p-8 text-fg-secondary">
+            <p>
               Live prices are not loading right now. Call{" "}
               <a href="tel:+15015022925" className="text-fg-strong hover:text-crimson">
                 (501) 502-2925
               </a>{" "}
               and we&apos;ll book it with you.
             </p>
+            <p className="mt-4 text-sm">{DEPOSIT_COPY}</p>
+            </div>
           )}
         </div>
       </div>

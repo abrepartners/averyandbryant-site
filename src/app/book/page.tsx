@@ -2,7 +2,7 @@ import Link from "next/link";
 import { DEPOSIT_COPY, SELF_STORAGE_FORM_URL, ZILLOW_SHOWCASE_FORM_URL } from "@/lib/booking-paths";
 export const metadata = {
   title: "Choose Your Booking | Avery & Bryant",
-  description: "Choose listing media, commercial, multifamily, builder or Zillow media in Central Arkansas.",
+  description: "Choose listing media, commercial, multifamily, builder, for sale by owner or Zillow media in Central Arkansas.",
   alternates: { canonical: "/book" },
   openGraph: { title: "Choose Your Booking | Avery & Bryant", description: "Find the right media booking path in Central Arkansas.", url: "/book" },
 };
@@ -11,6 +11,7 @@ const choices = [
   { id: "commercial", name: "A commercial property", help: "Commercial work is quoted on a short call.", href: "/call/commercial" },
   { id: "multifamily", name: "Apartments or a multifamily community", help: "Plan your community media on a free 20 minute call.", href: "/call/multifamily" },
   { id: "builders", name: "New construction for a builder", help: "Plan your builder media on a free 20 minute call.", href: "/call/builders" },
+  { id: "fsbo", name: "Selling your own home (FSBO)", help: "Photos and a floor plan for a home you sell yourself, with a free value calculator.", href: "/fsbo" },
   { id: "zillow", name: "Zillow Showcase media", help: "Photography, a Zillow 3D Home tour and an interactive floor plan.", href: ZILLOW_SHOWCASE_FORM_URL ?? "/order/real-estate?package=Zillow%20Showcase%20media&price=%24249.99" },
   { id: "other", name: "Something else", help: "Rentals, headshots, branding or not sure: start with a general consult.", href: "/call/consult" },
 ];

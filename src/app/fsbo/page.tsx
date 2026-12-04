@@ -5,7 +5,8 @@ import { Eyebrow } from "@/components/eyebrow";
 import { FaqSection } from "@/components/faq-section";
 import { BeforeAfter } from "@/components/before-after";
 import { realEstatePricing } from "@/lib/pricing";
-import { SERVICE_CALLS, serviceCallUrl } from "@/lib/service-calls";
+import { SERVICE_CALLS } from "@/lib/service-calls";
+import { callPath } from "@/lib/booking-paths";
 
 // For sale by owner. Every claim on this page comes from Thomas (2026-12-01)
 // or is already on the site. Prices read from realEstatePricing, which mirrors
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
 const GOOGLE_REVIEW_COUNT = 134;
 
 const ORDER_HREF = "/book/home";
-const CALL_HREF = serviceCallUrl("fsbo");
+const CALL_HREF = callPath("fsbo");
 
 const btnPrimary =
   "inline-flex min-h-[44px] items-center justify-center rounded bg-crimson px-8 py-3.5 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)]";

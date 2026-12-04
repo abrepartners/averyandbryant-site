@@ -37,6 +37,7 @@ export class SupabaseStore implements LookupStore {
     return this.call(`rpc/${fn}`, { method: "POST", body: JSON.stringify(args) });
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async getCache(key: string, _now: Date) {
     // Expiration is checked against the database clock by the function.
     return (await this.rpc("home_lookup_cache_get_t", {

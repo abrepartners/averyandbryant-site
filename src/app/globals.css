@@ -334,7 +334,5 @@ body:has([data-page="builders"]) button[aria-label="Scroll to top"] {
   label:has(input[type="radio"]) {
     min-height: 44px;
   }
-  a { display: inline-flex; align-items: center; }
-  a.group.block { display: block; }
-  footer a { min-height: 44px; }
+  footer a { display: inline-flex; align-items: center; min-height: 44px; }
 }
