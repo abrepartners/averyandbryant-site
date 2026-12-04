@@ -163,7 +163,7 @@ export const realEstatePricing: VerticalPricing = {
       price: "From $849",
       tag: "Every listing is an event",
       bestFor:
-        "Running a full launch campaign: cinematic video, four reels, staging and a property website",
+        "Running a full launch campaign: cinematic property video, four reels and staging",
       priceBasis: "starting at",
       keyInclusions: [
         "50+ photos",
@@ -173,7 +173,7 @@ export const realEstatePricing: VerticalPricing = {
         "Single-property website",
       ],
       stepUp:
-        "Adds to Domination: 10 more photos, the cinematic video, three more reels (4 total), 3 staged rooms, a second twilight image, a property website and 2 presentation graphics.",
+        "Adds to Domination: 10 more photos, the cinematic property video, three more reels (4 total), 3 staged rooms, a second twilight image, a property website and 2 presentation graphics.",
       // Ruling (Thomas, 2026-09-21): Takeover carries exactly four reels. The
       // Cinematic Listing Reel is inherited from Domination; the other three
       // are listed here. Never present this as 5 reels.
