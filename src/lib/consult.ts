@@ -2,8 +2,8 @@ import { callPath, type CalendarService } from "./booking-paths";
 export { CALENDARS, type CalendarService } from "./booking-paths";
 export function calendarUrlFor(service: CalendarService, interest?: string): string {
   const specific = interest === "multi-family" ? "multifamily" : interest;
-  if (service === "consult" && (specific === "commercial" || specific === "builders" || specific === "multifamily" || specific === "fsbo")) return callPath(specific);
-  return callPath(service);
+  const path = service === "consult" && (specific === "commercial" || specific === "builders" || specific === "multifamily" || specific === "fsbo") ? callPath(specific) : callPath(service);
+  return interest ? `${path}?interest=${encodeURIComponent(interest)}` : path;
 }
 export const CONSULT_BASE = callPath("consult");
 export function consultUrl(interest?: string): string {

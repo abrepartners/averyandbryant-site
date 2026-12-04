@@ -78,6 +78,7 @@ export function PodcastCarousel() {
             <button
               key={i}
               type="button"
+              data-thin
               aria-label={`Show slide ${i + 1}`}
               onClick={() => setActive(i)}
               className={`h-0.5 flex-1 rounded-full transition-colors duration-500 ${
