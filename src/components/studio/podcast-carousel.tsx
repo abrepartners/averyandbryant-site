@@ -7,12 +7,12 @@ import { Eyebrow } from "@/components/eyebrow";
 const slides = [
   {
     src: "/images/studio/carousel-1.jpg",
-    alt: "The Spot podcast studio — Studio A set in Little Rock",
+    alt: "The Spot podcast studio, Studio A set in Little Rock",
     caption: "Studio A: The Podcast Set",
   },
   {
     src: "/images/studio/carousel-2.jpg",
-    alt: "The Spot production room — Studio B set in Little Rock",
+    alt: "The Spot production room, Studio B set in Little Rock",
     caption: "Studio B: Production Room",
   },
   {
@@ -78,6 +78,7 @@ export function PodcastCarousel() {
             <button
               key={i}
               type="button"
+              data-thin
               aria-label={`Show slide ${i + 1}`}
               onClick={() => setActive(i)}
               className={`h-0.5 flex-1 rounded-full transition-colors duration-500 ${

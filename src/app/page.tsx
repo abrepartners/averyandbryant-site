@@ -77,7 +77,7 @@ const services: Service[] = [
       "Every listing. Coverage (25, 40 or 55 photos) is the choice: more photos for larger homes and more rooms worth showing.",
     includedIn: "every listing package; the photo count sets the tier.",
     description:
-      "Professional photography calibrated for MLS, print, and social. 25, 40, or 55 photo shoots. Delivered within 48 hours.",
+      "Professional photography calibrated for MLS, print, and social. 25, 40, or 55 photo shoots. Delivered within 24 hours.",
     image: "/images/services/photos/great-room-beams-little-rock.jpg",
     imageAlt:
       "Beamed great room with a vaulted ceiling in a Little Rock home, photographed for the listing",
@@ -205,7 +205,7 @@ const services: Service[] = [
   },
   {
     title: "Virtual Staging",
-    price: "$49/room",
+    price: "$49 for up to 4 rooms, plus $15 per extra room",
     useWhen:
       "When rooms are empty or dated and buyers need help seeing the layout furnished. Always labeled as virtually staged.",
     includedIn:
@@ -330,7 +330,7 @@ const threeWays = [
     blurb:
       "Our team shoots, edits and delivers property media, brand content and video. You book, we handle the rest.",
     example:
-      "A listing shoot with photos, drone and a reel, delivered in 48 hours.",
+      "A listing shoot with photos in 24 hours, drone and a reel in 48 hours.",
     href: "/pricing",
     cta: "See packages",
   },
@@ -357,7 +357,7 @@ const nextSteps = [
     num: "01",
     title: "Scope and select",
     description:
-      "Pick a package online, or take a free 30-minute call for commercial, multi-family and monthly programs.",
+      "Pick a package online, or take a free call for commercial, multi-family and monthly programs.",
   },
   {
     num: "02",
@@ -375,7 +375,7 @@ const nextSteps = [
     num: "04",
     title: "Deliver and use",
     description:
-      "Listing photos and media within 48 hours of the shoot (commercial within 72). Branded gallery, MLS exports, social crops.",
+      "Listing photos within 24 hours of the shoot, video within 48 hours (commercial within 72). Branded gallery, MLS exports, social crops.",
   },
 ];
 
@@ -439,7 +439,7 @@ export default function HomePage() {
               <span className="mx-3 text-fg-secondary">|</span>
               <span className="text-fg-strong">200+</span> Arkansas agents
               <span className="mx-3 text-fg-secondary">|</span>
-              48-hour delivery
+              24-hour photo delivery
             </p>
 
             <div className="flex shrink-0 items-center gap-6">
@@ -646,6 +646,7 @@ export default function HomePage() {
             on their pages.
           </p>
 
+      <p className="mx-auto max-w-[1280px] px-6 py-6 text-sm text-fg-secondary">A 50% deposit is taken when you book. Sales tax is added at checkout.</p>
           <div className="mt-16 grid gap-6 md:grid-cols-3">
             {listingPackages.map((pkg) => (
               <PackageCard key={pkg.name} pkg={pkg} vertical="real-estate" />
@@ -813,7 +814,7 @@ export default function HomePage() {
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-fg-secondary md:text-lg">
             Listing shoots book online in under 2 minutes. Complex or ongoing
-            projects start with a free 30-minute call.
+            projects start with a free call.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link

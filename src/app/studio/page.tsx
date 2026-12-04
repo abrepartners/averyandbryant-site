@@ -9,7 +9,7 @@ import { Eyebrow } from "@/components/eyebrow";
 
 export const metadata = {
   alternates: { canonical: "/studio" },
-  title: "The Spot — Little Rock Creative Studio | Avery & Bryant",
+  title: "The Spot, Little Rock Creative Studio | Avery & Bryant",
   description:
     "Central Arkansas' creative studio: five sets for podcasts, video, brand and product shoots. Rent a set by the hour, or have our team produce it for you.",
 };
@@ -24,7 +24,7 @@ const PAY_PODCAST_1HR = PAY_RENTAL;
 const PAY_ALTSET = PAY_RENTAL;
 const PAY_GARAGE = PAY_RENTAL;
 
-// All images are PLACEHOLDERS — swap with real Spot photos when assets are accessible.
+// All images are PLACEHOLDERS, swap with real Spot photos when assets are accessible.
 // Source folder: ~/Desktop/THE SPOT IMAGES (currently blocked by macOS TCC).
 type Room = {
   slug: string;
@@ -41,60 +41,60 @@ type Room = {
 
 // Image mapping confirmed via Peerspace listing 2026-04-20:
 // spot-1/2/3 = podcast action shots (used in hero carousel)
-// spot-4 = mic close-up · spot-5 = Main Room lounge interior
-// spot-6 = audio podcast setup · spot-7 = Black Room (alternate)
-// spot-8 = Garage Room · spot-9 = Neutral Room (alternate)
+// spot-4 = mic close-up, spot-5 = Main Room lounge interior
+// spot-6 = audio podcast setup, spot-7 = Black Room (alternate)
+// spot-8 = Garage Room, spot-9 = Neutral Room (alternate)
 // spot-10 = full production setup
 const rooms: Room[] = [
   {
     slug: "podcast-room",
     name: "The Podcast Room",
-    size: "400 sqft · flagship",
+    size: "400 sqft, flagship",
     bestFor: ["Video podcasts", "Talking-head", "Branded interviews"],
     note: "Our flagship room. Pre-configured lighting and controlled acoustics.",
     image: "/images/studio/spot-5.jpg",
     bookUrl: PAY_PODCAST_1HR,
-    bookLabel: "Reserve & pay — 1hr",
+    bookLabel: "Reserve & pay, 1hr",
     accentClass: "border-crimson/30 hover:border-crimson/60",
     pillBg: "bg-crimson/10 text-crimson",
   },
   {
     slug: "set-a",
-    name: "Set A · The Black Room",
-    size: `13'3" × 11'2" · ~150 sqft`,
+    name: "Set A, The Black Room",
+    size: `13'3" × 11'2", ~150 sqft`,
     bestFor: ["Lifestyle", "Brand content", "Product photography"],
     image: "/images/studio/spot-7.jpg",
     bookUrl: PAY_ALTSET,
-    bookLabel: "Reserve & pay — Set A",
+    bookLabel: "Reserve & pay, Set A",
     accentClass: "border-white/5 hover:border-crimson/30",
     pillBg: "bg-white/5 text-fg-strong",
   },
   {
     slug: "set-b",
-    name: "Set B · The Neutral Room",
-    size: `11'9" × 11'5" · ~135 sqft`,
+    name: "Set B, The Neutral Room",
+    size: `11'9" × 11'5", ~135 sqft`,
     bestFor: ["Editorial", "Fashion", "Headshot variation"],
     image: "/images/studio/spot-9.jpg",
     bookUrl: PAY_ALTSET,
-    bookLabel: "Reserve & pay — Set B",
+    bookLabel: "Reserve & pay, Set B",
     accentClass: "border-white/5 hover:border-crimson/30",
     pillBg: "bg-white/5 text-fg-strong",
   },
   {
     slug: "intimate",
     name: "Intimate Set",
-    size: `7'3" × 10'6" · ~75 sqft`,
+    size: `7'3" × 10'6", ~75 sqft`,
     bestFor: ["Solo headshots", "1-on-1 interview", "Single subject"],
     image: "/images/studio/spot-6.jpg",
     bookUrl: PAY_ALTSET,
-    bookLabel: "Reserve & pay — Intimate",
+    bookLabel: "Reserve & pay, Intimate",
     accentClass: "border-white/5 hover:border-crimson/30",
     pillBg: "bg-white/5 text-fg-strong",
   },
   {
     slug: "garage",
     name: "The Garage",
-    size: `14'5" × 17' · ~245 sqft`,
+    size: `14'5" × 17', ~245 sqft`,
     bestFor: [
       "Vehicle shoots",
       "Industrial",
@@ -104,7 +104,7 @@ const rooms: Room[] = [
     note: "Roll-up door for natural light. Bring vehicles inside.",
     image: "/images/studio/spot-8.jpg",
     bookUrl: PAY_GARAGE,
-    bookLabel: "Reserve & pay — Garage",
+    bookLabel: "Reserve & pay, Garage",
     accentClass: "border-white/5 hover:border-crimson/30",
     pillBg: "bg-white/5 text-fg-strong",
   },
@@ -132,20 +132,20 @@ const membershipSubscribeUrls: Record<string, string> = {
 };
 
 const hours = [
-  { day: "Mon – Fri", time: "9:00 AM – 5:30 PM" },
+  { day: "Mon to Fri", time: "9:00 AM to 5:30 PM" },
 ];
 
 function emailFor(room?: string) {
   const subject = room
-    ? `The Spot Inquiry — ${room}`
+    ? `The Spot Inquiry, ${room}`
     : "The Spot Studio Inquiry";
   return `mailto:book@averyandbryant.com?subject=${encodeURIComponent(subject)}`;
 }
 
 const PAID_LABELS: Record<string, string> = {
-  "studio-rental-1hr": "Studio Rental — 1 Hour",
-  "studio-rental-half": "Studio Rental — Half Day",
-  "studio-rental-full": "Studio Rental — Full Day",
+  "studio-rental-1hr": "Studio Rental, 1 Hour",
+  "studio-rental-half": "Studio Rental, Half Day",
+  "studio-rental-full": "Studio Rental, Full Day",
   "audio-podcast": "Audio-Only Podcast",
   "video-podcast": "Video Podcast",
 };
@@ -154,10 +154,10 @@ const SUBSCRIBED_LABELS: Record<string, string> = {
   "creator-lite": "Creator Lite",
   creator: "Creator",
   pro: "Pro",
-  "creator-audio": "Creator Monthly · Audio",
-  "creator-video": "Creator Monthly · Video",
-  "studio-audio": "Studio Monthly · Audio",
-  "studio-video": "Studio Monthly · Video",
+  "creator-audio": "Creator Monthly, Audio",
+  "creator-video": "Creator Monthly, Video",
+  "studio-audio": "Studio Monthly, Audio",
+  "studio-video": "Studio Monthly, Video",
 };
 
 export default async function StudioPage({
@@ -187,7 +187,7 @@ export default async function StudioPage({
               <h2 className="mt-2 font-display text-xl font-light text-fg md:text-2xl">
                 {subscribedLabel
                   ? `You're a ${subscribedLabel} member.`
-                  : `${paidLabel} — paid in full.`}{" "}
+                  : `${paidLabel}, paid in full.`}{" "}
                 <span className="text-fg-secondary">
                   {subscribedLabel
                     ? "Check your email for credit redemption details."
@@ -250,7 +250,7 @@ export default async function StudioPage({
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-fg-strong">
               <span className="flex items-center gap-2">
                 <span className="h-1 w-1 rounded-full bg-crimson" />
-                <span>$75/hr · all sets</span>
+                <span>$75/hr, all sets</span>
               </span>
               <span className="flex items-center gap-2">
                 <span className="h-1 w-1 rounded-full bg-crimson" />
@@ -284,12 +284,12 @@ export default async function StudioPage({
             </div>
           </div>
 
-          {/* Hero — auto-rotating podcast action carousel */}
+          {/* Hero, auto-rotating podcast action carousel */}
           <PodcastCarousel />
         </div>
       </section>
 
-      {/* ── ROOMS GRID — the heart of the page ── */}
+      {/* ── ROOMS GRID, the heart of the page ── */}
       <section id="sets" className="border-t border-white/5 py-24 md:py-32">
         <div className="mx-auto max-w-[1280px] px-6 md:px-12">
           <p className="text-[10px] uppercase tracking-[0.3em] text-crimson-text">
@@ -314,7 +314,7 @@ export default async function StudioPage({
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <Image
                     src={room.image}
-                    alt={`${room.name} at The Spot — Avery & Bryant content & podcast studio in Little Rock`}
+                    alt={`${room.name} at The Spot, Avery & Bryant content & podcast studio in Little Rock`}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -373,7 +373,7 @@ export default async function StudioPage({
           </p>
           <h2 className="mt-4 font-display text-[clamp(28px,5vw,48px)] font-light tracking-tight text-fg">
             Use the studio every month?{" "}
-            <span className="text-fg-secondary">Memberships save you 50–80%.</span>
+            <span className="text-fg-secondary">Memberships save you 50 to 80%.</span>
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-fg-secondary">
             Two wins with every membership: a{" "}
@@ -452,7 +452,7 @@ export default async function StudioPage({
             <span className="text-fg-secondary">Rent it, or we make it.</span>
           </h2>
 
-          {/* Lane 1 — Rent the studio */}
+          {/* Lane 1, Rent the studio */}
           <div className="mt-16">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-display text-xl text-fg">
@@ -505,7 +505,7 @@ export default async function StudioPage({
             </p>
           </div>
 
-          {/* Lane 2 — We produce it */}
+          {/* Lane 2, We produce it */}
           <div className="mt-20">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-display text-xl text-fg">
@@ -581,7 +581,7 @@ export default async function StudioPage({
                       rel="noopener noreferrer"
                       className="inline-flex items-center rounded border border-white/15 px-4 py-2 text-[11px] uppercase tracking-[0.15em] text-fg-strong transition-colors hover:border-white/40 hover:text-white"
                     >
-                      Audio · {m.audio.price}
+                      Audio, {m.audio.price}
                     </a>
                     <a
                       href={m.video.url}
@@ -589,7 +589,7 @@ export default async function StudioPage({
                       rel="noopener noreferrer"
                       className="inline-flex items-center rounded bg-crimson px-4 py-2 text-[11px] uppercase tracking-[0.15em] text-white transition-colors hover:bg-crimson-dark"
                     >
-                      Video · {m.video.price}
+                      Video, {m.video.price}
                     </a>
                   </div>
                 </div>
@@ -647,7 +647,7 @@ export default async function StudioPage({
       <ConsultCTA
         interest="studio"
         headline="Not sure which room or package fits?"
-        subhead="Podcast one-off vs. membership vs. full production day — each is a different fit. Free 30-min call to walk through your show or shoot and pick the right room."
+        subhead="Podcast one-off vs. membership vs. full production day, each is a different fit. Free 30-min call to walk through your show or shoot and pick the right room."
       />
 
       {/* ── CTA ── */}

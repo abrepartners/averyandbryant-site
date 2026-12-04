@@ -7,7 +7,7 @@ export const builderFaqs = [
   {
     question: "When in the build should we start?",
     answer:
-      "As early as the foundation. Build Tracker is a monthly program that documents the home from the first pour, and it is set up on a free 30 minute call. If the home is already finished, Builder Marketing System covers it in one shoot.",
+      "As early as the foundation. Build Tracker is a monthly program that documents the home from the first pour, and it is set up on a free call. If the home is already finished, Builder Marketing System covers it in one shoot.",
   },
   {
     question: "How much does builder photography cost in Arkansas?",
@@ -17,7 +17,7 @@ export const builderFaqs = [
   {
     question: "How fast do we get our media?",
     answer:
-      "Standard delivery is within 48 hours of the shoot. If a model home launch or investor meeting is on the calendar, rush delivery is available.",
+      "Photos are delivered within 24 hours of the shoot. Video delivery is within 48 hours. If a model home launch or investor meeting is on the calendar, rush delivery is available.",
   },
   {
     question: "Do you work with builders in Little Rock and Central Arkansas?",
@@ -62,7 +62,7 @@ export function BuildersClose({ consultHref }: { consultHref: string }) {
             What is the next home on your schedule?
           </h2>
           <p className="mt-6 max-w-[46ch] text-base leading-relaxed text-fg-strong md:text-lg">
-            Bring the address and the stage. In 30 minutes you will know what
+            Bring the address and the stage. On a call you will know what
             to shoot, when, and what it costs.
           </p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -72,7 +72,7 @@ export function BuildersClose({ consultHref }: { consultHref: string }) {
               rel="noopener noreferrer"
               className="inline-flex min-h-[52px] items-center justify-center rounded bg-crimson px-9 text-[11px] font-medium uppercase tracking-[0.2em] text-white transition-all duration-300 hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)]"
             >
-              Book a builder call
+              Book a free call
             </a>
             <a
               href="#packages"

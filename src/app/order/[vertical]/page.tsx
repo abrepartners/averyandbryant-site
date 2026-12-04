@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { DEPOSIT_COPY, bookingPath } from "@/lib/booking-paths";
+import { redirect } from "next/navigation";
 import { notFound } from "next/navigation";
 import { ORDER_FORMS, type Vertical } from "@/lib/order-forms";
 import { OrderForm } from "@/components/order-form";
@@ -57,17 +59,22 @@ export async function generateMetadata({
     title: `${meta.tag}: Book a Shoot | Avery & Bryant`,
     description: meta.description,
     alternates: { canonical: `/order/${vertical}` },
+    openGraph: { title: `${meta.tag}: Book a Shoot | Avery & Bryant`, description: meta.description, url: `/order/${vertical}` },
   };
 }
 
 export default async function OrderPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ vertical: string }>;
+  searchParams: Promise<{ package?: string; price?: string }>;
 }) {
   const { vertical } = await params;
   if (!(vertical in ORDER_FORMS)) notFound();
+  const selected = await searchParams;
   const v = vertical as Vertical;
+  if (v === "multi-family" || v === "builders") redirect(bookingPath(v));
   const meta = VERTICAL_META[v];
 
   return (
@@ -82,6 +89,8 @@ export default async function OrderPage({
         <p className="mt-4 text-base leading-relaxed text-fg-secondary">
           {meta.description}
         </p>
+        {selected.package ? <p className="mt-6">You picked {selected.package}{selected.price ? `, ${selected.price}` : ""}. Choose it on the next screen.</p> : null}
+        <p className="mt-6">{DEPOSIT_COPY}</p>
         <div className="mt-12">
           <OrderForm vertical={v} />
         </div>

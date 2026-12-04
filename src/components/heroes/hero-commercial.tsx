@@ -17,8 +17,8 @@ export function HeroCommercial() {
       alt="Aerial photo over North Little Rock looking across the Arkansas River to the Little Rock skyline, by Avery & Bryant"
       objectPosition="center 45%"
       primary={{
-        label: "Request a Quote",
-        href: "mailto:book@averyandbryant.com?subject=Commercial%20Media%20Quote",
+        label: "Book a 20 minute commercial call",
+        href: "/call/commercial",
       }}
       secondary={{ label: "See commercial work", href: "/gallery/commercial" }}
     />

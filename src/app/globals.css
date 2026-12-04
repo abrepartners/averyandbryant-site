@@ -328,3 +328,14 @@ body:has([data-page="builders"]) button[aria-label="Scroll to top"] {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media (max-width: 767px) {
+  a, button:not([data-thin]), summary, input:not([type="hidden"]), select, textarea,
+  label:has(input[type="radio"]) {
+    min-height: 44px;
+  }
+  /* Thin indicator buttons keep their drawn height; a transparent pseudo-element gives a 44px tap area. */
+  button[data-thin] { position: relative; }
+  button[data-thin]::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+  footer a { display: inline-flex; align-items: center; min-height: 44px; }
+}

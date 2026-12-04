@@ -1,0 +1,1026 @@
+[
+  {
+    "id": "101-Example-St,-Little-Rock,-AR-72205",
+    "formattedAddress": "101 Example St, Little Rock, AR 72205",
+    "addressLine1": "101 Example St",
+    "addressLine2": null,
+    "city": "Little Rock",
+    "state": "AR",
+    "stateFips": "05",
+    "zipCode": "72205",
+    "county": "Pulaski",
+    "countyFips": "119",
+    "latitude": 34.750745,
+    "longitude": -92.286241,
+    "propertyType": "Single Family",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareFootage": 2000,
+    "lotSize": 8850,
+    "yearBuilt": 1978,
+    "assessorID": "00-TEST-0000",
+    "legalDescription": "TEST FIXTURE",
+    "subdivision": "TEST",
+    "zoning": "RH",
+    "lastSaleDate": "2026-10-15T00:00:00.000Z",
+    "lastSalePrice": 300000,
+    "hoa": {
+      "fee": 175
+    },
+    "features": {
+      "architectureType": "Contemporary",
+      "cooling": true,
+      "coolingType": "Central",
+      "exteriorType": "Wood",
+      "fireplace": true,
+      "fireplaceType": "Masonry",
+      "floorCount": 1,
+      "foundationType": "Slab / Mat / Raft",
+      "garage": true,
+      "garageSpaces": 2,
+      "garageType": "Garage",
+      "heating": true,
+      "heatingType": "Forced Air",
+      "pool": true,
+      "poolType": "Concrete",
+      "roofType": "Asphalt",
+      "roomCount": 5,
+      "unitCount": 1,
+      "viewType": "City"
+    },
+    "taxAssessments": {
+      "2020": {
+        "year": 2020,
+        "value": 142610,
+        "land": 23450,
+        "improvements": 119160
+      },
+      "2021": {
+        "year": 2021,
+        "value": 163440,
+        "land": 45050,
+        "improvements": 118390
+      },
+      "2022": {
+        "year": 2022,
+        "value": 197600,
+        "land": 49560,
+        "improvements": 148040
+      },
+      "2023": {
+        "year": 2023,
+        "value": 225790,
+        "land": 59380,
+        "improvements": 166410
+      },
+      "2024": {
+        "year": 2024,
+        "value": 216513,
+        "land": 59380,
+        "improvements": 157133
+      }
+    },
+    "propertyTaxes": {
+      "2020": {
+        "year": 2020,
+        "total": 3023
+      },
+      "2021": {
+        "year": 2021,
+        "total": 3455
+      },
+      "2022": {
+        "year": 2022,
+        "total": 4077
+      },
+      "2023": {
+        "year": 2023,
+        "total": 4201
+      },
+      "2024": {
+        "year": 2024,
+        "total": 4065
+      }
+    },
+    "history": {
+      "2026-10-15": {
+        "event": "Sale",
+        "date": "2026-10-15T00:00:00.000Z",
+        "price": 300000
+      }
+    },
+    "owner": {
+      "names": [
+        "Fixture Owner Name"
+      ],
+      "type": "Individual",
+      "mailingAddress": {
+        "id": "5500-Grand-Lake-Dr,-San-Antonio,-TX-78244",
+        "formattedAddress": "5500 Grand Lake Dr, San Antonio, TX 78244",
+        "addressLine1": "5500 Grand Lake Dr",
+        "addressLine2": null,
+        "city": "San Antonio",
+        "state": "TX",
+        "stateFips": "48",
+        "zipCode": "78244"
+      }
+    },
+    "ownerOccupied": true
+  },
+  {
+    "id": "205-Sample-Ave,-Little-Rock,-AR-72205",
+    "formattedAddress": "205 Sample Ave, Little Rock, AR 72205",
+    "addressLine1": "205 Sample Ave",
+    "addressLine2": null,
+    "city": "Little Rock",
+    "state": "AR",
+    "stateFips": "05",
+    "zipCode": "72205",
+    "county": "Pulaski",
+    "countyFips": "119",
+    "latitude": 34.740607,
+    "longitude": -92.284482,
+    "propertyType": "Single Family",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareFootage": 1900,
+    "lotSize": 8850,
+    "yearBuilt": 1978,
+    "assessorID": "00-TEST-0000",
+    "legalDescription": "TEST FIXTURE",
+    "subdivision": "TEST",
+    "zoning": "RH",
+    "lastSaleDate": "2026-09-02T00:00:00.000Z",
+    "lastSalePrice": 275500,
+    "hoa": {
+      "fee": 175
+    },
+    "features": {
+      "architectureType": "Contemporary",
+      "cooling": true,
+      "coolingType": "Central",
+      "exteriorType": "Wood",
+      "fireplace": true,
+      "fireplaceType": "Masonry",
+      "floorCount": 1,
+      "foundationType": "Slab / Mat / Raft",
+      "garage": true,
+      "garageSpaces": 2,
+      "garageType": "Garage",
+      "heating": true,
+      "heatingType": "Forced Air",
+      "pool": true,
+      "poolType": "Concrete",
+      "roofType": "Asphalt",
+      "roomCount": 5,
+      "unitCount": 1,
+      "viewType": "City"
+    },
+    "taxAssessments": {
+      "2020": {
+        "year": 2020,
+        "value": 142610,
+        "land": 23450,
+        "improvements": 119160
+      },
+      "2021": {
+        "year": 2021,
+        "value": 163440,
+        "land": 45050,
+        "improvements": 118390
+      },
+      "2022": {
+        "year": 2022,
+        "value": 197600,
+        "land": 49560,
+        "improvements": 148040
+      },
+      "2023": {
+        "year": 2023,
+        "value": 225790,
+        "land": 59380,
+        "improvements": 166410
+      },
+      "2024": {
+        "year": 2024,
+        "value": 216513,
+        "land": 59380,
+        "improvements": 157133
+      }
+    },
+    "propertyTaxes": {
+      "2020": {
+        "year": 2020,
+        "total": 3023
+      },
+      "2021": {
+        "year": 2021,
+        "total": 3455
+      },
+      "2022": {
+        "year": 2022,
+        "total": 4077
+      },
+      "2023": {
+        "year": 2023,
+        "total": 4201
+      },
+      "2024": {
+        "year": 2024,
+        "total": 4065
+      }
+    },
+    "history": {
+      "2026-09-02": {
+        "event": "Sale",
+        "date": "2026-09-02T00:00:00.000Z",
+        "price": 275500
+      }
+    },
+    "owner": {
+      "names": [
+        "Fixture Owner Name"
+      ],
+      "type": "Individual",
+      "mailingAddress": {
+        "id": "5500-Grand-Lake-Dr,-San-Antonio,-TX-78244",
+        "formattedAddress": "5500 Grand Lake Dr, San Antonio, TX 78244",
+        "addressLine1": "5500 Grand Lake Dr",
+        "addressLine2": null,
+        "city": "San Antonio",
+        "state": "TX",
+        "stateFips": "48",
+        "zipCode": "78244"
+      }
+    },
+    "ownerOccupied": true
+  },
+  {
+    "id": "310-Fixture-Dr,-Little-Rock,-AR-72205",
+    "formattedAddress": "310 Fixture Dr, Little Rock, AR 72205",
+    "addressLine1": "310 Fixture Dr",
+    "addressLine2": null,
+    "city": "Little Rock",
+    "state": "AR",
+    "stateFips": "05",
+    "zipCode": "72205",
+    "county": "Pulaski",
+    "countyFips": "119",
+    "latitude": 34.749296,
+    "longitude": -92.298554,
+    "propertyType": "Single Family",
+    "bedrooms": 4,
+    "bathrooms": 2,
+    "squareFootage": 2150,
+    "lotSize": 8850,
+    "yearBuilt": 1978,
+    "assessorID": "00-TEST-0000",
+    "legalDescription": "TEST FIXTURE",
+    "subdivision": "TEST",
+    "zoning": "RH",
+    "lastSaleDate": "2026-07-20T00:00:00.000Z",
+    "lastSalePrice": 320000,
+    "hoa": {
+      "fee": 175
+    },
+    "features": {
+      "architectureType": "Contemporary",
+      "cooling": true,
+      "coolingType": "Central",
+      "exteriorType": "Wood",
+      "fireplace": true,
+      "fireplaceType": "Masonry",
+      "floorCount": 1,
+      "foundationType": "Slab / Mat / Raft",
+      "garage": true,
+      "garageSpaces": 2,
+      "garageType": "Garage",
+      "heating": true,
+      "heatingType": "Forced Air",
+      "pool": true,
+      "poolType": "Concrete",
+      "roofType": "Asphalt",
+      "roomCount": 5,
+      "unitCount": 1,
+      "viewType": "City"
+    },
+    "taxAssessments": {
+      "2020": {
+        "year": 2020,
+        "value": 142610,
+        "land": 23450,
+        "improvements": 119160
+      },
+      "2021": {
+        "year": 2021,
+        "value": 163440,
+        "land": 45050,
+        "improvements": 118390
+      },
+      "2022": {
+        "year": 2022,
+        "value": 197600,
+        "land": 49560,
+        "improvements": 148040
+      },
+      "2023": {
+        "year": 2023,
+        "value": 225790,
+        "land": 59380,
+        "improvements": 166410
+      },
+      "2024": {
+        "year": 2024,
+        "value": 216513,
+        "land": 59380,
+        "improvements": 157133
+      }
+    },
+    "propertyTaxes": {
+      "2020": {
+        "year": 2020,
+        "total": 3023
+      },
+      "2021": {
+        "year": 2021,
+        "total": 3455
+      },
+      "2022": {
+        "year": 2022,
+        "total": 4077
+      },
+      "2023": {
+        "year": 2023,
+        "total": 4201
+      },
+      "2024": {
+        "year": 2024,
+        "total": 4065
+      }
+    },
+    "history": {
+      "2026-07-20": {
+        "event": "Sale",
+        "date": "2026-07-20T00:00:00.000Z",
+        "price": 320000
+      }
+    },
+    "owner": {
+      "names": [
+        "Fixture Owner Name"
+      ],
+      "type": "Individual",
+      "mailingAddress": {
+        "id": "5500-Grand-Lake-Dr,-San-Antonio,-TX-78244",
+        "formattedAddress": "5500 Grand Lake Dr, San Antonio, TX 78244",
+        "addressLine1": "5500 Grand Lake Dr",
+        "addressLine2": null,
+        "city": "San Antonio",
+        "state": "TX",
+        "stateFips": "48",
+        "zipCode": "78244"
+      }
+    },
+    "ownerOccupied": true
+  },
+  {
+    "id": "412-Mock-Ln,-Little-Rock,-AR-72205",
+    "formattedAddress": "412 Mock Ln, Little Rock, AR 72205",
+    "addressLine1": "412 Mock Ln",
+    "addressLine2": null,
+    "city": "Little Rock",
+    "state": "AR",
+    "stateFips": "05",
+    "zipCode": "72205",
+    "county": "Pulaski",
+    "countyFips": "119",
+    "latitude": 34.753641,
+    "longitude": -92.279205,
+    "propertyType": "Single Family",
+    "bedrooms": 3,
+    "bathrooms": 2.5,
+    "squareFootage": 1850,
+    "lotSize": 8850,
+    "yearBuilt": 1978,
+    "assessorID": "00-TEST-0000",
+    "legalDescription": "TEST FIXTURE",
+    "subdivision": "TEST",
+    "zoning": "RH",
+    "lastSaleDate": "2026-08-11T00:00:00.000Z",
+    "lastSalePrice": 268000,
+    "hoa": {
+      "fee": 175
+    },
+    "features": {
+      "architectureType": "Contemporary",
+      "cooling": true,
+      "coolingType": "Central",
+      "exteriorType": "Wood",
+      "fireplace": true,
+      "fireplaceType": "Masonry",
+      "floorCount": 1,
+      "foundationType": "Slab / Mat / Raft",
+      "garage": true,
+      "garageSpaces": 2,
+      "garageType": "Garage",
+      "heating": true,
+      "heatingType": "Forced Air",
+      "pool": true,
+      "poolType": "Concrete",
+      "roofType": "Asphalt",
+      "roomCount": 5,
+      "unitCount": 1,
+      "viewType": "City"
+    },
+    "taxAssessments": {
+      "2020": {
+        "year": 2020,
+        "value": 142610,
+        "land": 23450,
+        "improvements": 119160
+      },
+      "2021": {
+        "year": 2021,
+        "value": 163440,
+        "land": 45050,
+        "improvements": 118390
+      },
+      "2022": {
+        "year": 2022,
+        "value": 197600,
+        "land": 49560,
+        "improvements": 148040
+      },
+      "2023": {
+        "year": 2023,
+        "value": 225790,
+        "land": 59380,
+        "improvements": 166410
+      },
+      "2024": {
+        "year": 2024,
+        "value": 216513,
+        "land": 59380,
+        "improvements": 157133
+      }
+    },
+    "propertyTaxes": {
+      "2020": {
+        "year": 2020,
+        "total": 3023
+      },
+      "2021": {
+        "year": 2021,
+        "total": 3455
+      },
+      "2022": {
+        "year": 2022,
+        "total": 4077
+      },
+      "2023": {
+        "year": 2023,
+        "total": 4201
+      },
+      "2024": {
+        "year": 2024,
+        "total": 4065
+      }
+    },
+    "history": {
+      "2026-08-11": {
+        "event": "Sale",
+        "date": "2026-08-11T00:00:00.000Z",
+        "price": 268000
+      }
+    },
+    "owner": {
+      "names": [
+        "Fixture Owner Name"
+      ],
+      "type": "Individual",
+      "mailingAddress": {
+        "id": "5500-Grand-Lake-Dr,-San-Antonio,-TX-78244",
+        "formattedAddress": "5500 Grand Lake Dr, San Antonio, TX 78244",
+        "addressLine1": "5500 Grand Lake Dr",
+        "addressLine2": null,
+        "city": "San Antonio",
+        "state": "TX",
+        "stateFips": "48",
+        "zipCode": "78244"
+      }
+    },
+    "ownerOccupied": true
+  },
+  {
+    "id": "520-Faraway-Rd,-Little-Rock,-AR-72205",
+    "formattedAddress": "520 Faraway Rd, Little Rock, AR 72205",
+    "addressLine1": "520 Faraway Rd",
+    "addressLine2": null,
+    "city": "Little Rock",
+    "state": "AR",
+    "stateFips": "05",
+    "zipCode": "72205",
+    "county": "Pulaski",
+    "countyFips": "119",
+    "latitude": 34.768123,
+    "longitude": -92.280964,
+    "propertyType": "Single Family",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareFootage": 2000,
+    "lotSize": 8850,
+    "yearBuilt": 1978,
+    "assessorID": "00-TEST-0000",
+    "legalDescription": "TEST FIXTURE",
+    "subdivision": "TEST",
+    "zoning": "RH",
+    "lastSaleDate": "2026-10-01T00:00:00.000Z",
+    "lastSalePrice": 410000,
+    "hoa": {
+      "fee": 175
+    },
+    "features": {
+      "architectureType": "Contemporary",
+      "cooling": true,
+      "coolingType": "Central",
+      "exteriorType": "Wood",
+      "fireplace": true,
+      "fireplaceType": "Masonry",
+      "floorCount": 1,
+      "foundationType": "Slab / Mat / Raft",
+      "garage": true,
+      "garageSpaces": 2,
+      "garageType": "Garage",
+      "heating": true,
+      "heatingType": "Forced Air",
+      "pool": true,
+      "poolType": "Concrete",
+      "roofType": "Asphalt",
+      "roomCount": 5,
+      "unitCount": 1,
+      "viewType": "City"
+    },
+    "taxAssessments": {
+      "2020": {
+        "year": 2020,
+        "value": 142610,
+        "land": 23450,
+        "improvements": 119160
+      },
+      "2021": {
+        "year": 2021,
+        "value": 163440,
+        "land": 45050,
+        "improvements": 118390
+      },
+      "2022": {
+        "year": 2022,
+        "value": 197600,
+        "land": 49560,
+        "improvements": 148040
+      },
+      "2023": {
+        "year": 2023,
+        "value": 225790,
+        "land": 59380,
+        "improvements": 166410
+      },
+      "2024": {
+        "year": 2024,
+        "value": 216513,
+        "land": 59380,
+        "improvements": 157133
+      }
+    },
+    "propertyTaxes": {
+      "2020": {
+        "year": 2020,
+        "total": 3023
+      },
+      "2021": {
+        "year": 2021,
+        "total": 3455
+      },
+      "2022": {
+        "year": 2022,
+        "total": 4077
+      },
+      "2023": {
+        "year": 2023,
+        "total": 4201
+      },
+      "2024": {
+        "year": 2024,
+        "total": 4065
+      }
+    },
+    "history": {
+      "2026-10-01": {
+        "event": "Sale",
+        "date": "2026-10-01T00:00:00.000Z",
+        "price": 410000
+      }
+    },
+    "owner": {
+      "names": [
+        "Fixture Owner Name"
+      ],
+      "type": "Individual",
+      "mailingAddress": {
+        "id": "5500-Grand-Lake-Dr,-San-Antonio,-TX-78244",
+        "formattedAddress": "5500 Grand Lake Dr, San Antonio, TX 78244",
+        "addressLine1": "5500 Grand Lake Dr",
+        "addressLine2": null,
+        "city": "San Antonio",
+        "state": "TX",
+        "stateFips": "48",
+        "zipCode": "78244"
+      }
+    },
+    "ownerOccupied": true
+  },
+  {
+    "id": "630-Oldsale-Ct,-Little-Rock,-AR-72205",
+    "formattedAddress": "630 Oldsale Ct, Little Rock, AR 72205",
+    "addressLine1": "630 Oldsale Ct",
+    "addressLine2": null,
+    "city": "Little Rock",
+    "state": "AR",
+    "stateFips": "05",
+    "zipCode": "72205",
+    "county": "Pulaski",
+    "countyFips": "119",
+    "latitude": 34.750745,
+    "longitude": -92.282723,
+    "propertyType": "Single Family",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "squareFootage": 2000,
+    "lotSize": 8850,
+    "yearBuilt": 1978,
+    "assessorID": "00-TEST-0000",
+    "legalDescription": "TEST FIXTURE",
+    "subdivision": "TEST",
+    "zoning": "RH",
+    "lastSaleDate": "2025-03-01T00:00:00.000Z",
+    "lastSalePrice": 199000,
+    "hoa": {
+      "fee": 175
+    },
+    "features": {
+      "architectureType": "Contemporary",
+      "cooling": true,
+      "coolingType": "Central",
+      "exteriorType": "Wood",
+      "fireplace": true,
+      "fireplaceType": "Masonry",
+      "floorCount": 1,
+      "foundationType": "Slab / Mat / Raft",
+      "garage": true,
+      "garageSpaces": 2,
+      "garageType": "Garage",
+      "heating": true,
+      "heatingType": "Forced Air",
+      "pool": true,
+      "poolType": "Concrete",
+      "roofType": "Asphalt",
+      "roomCount": 5,
+      "unitCount": 1,
+      "viewType": "City"
+    },
+    "taxAssessments": {
+      "2020": {
+        "year": 2020,
+        "value": 142610,
+        "land": 23450,
+        "improvements": 119160
+      },
+      "2021": {
+        "year": 2021,
+        "value": 163440,
+        "land": 45050,
+        "improvements": 118390
+      },
+      "2022": {
+        "year": 2022,
+        "value": 197600,
+        "land": 49560,
+        "improvements": 148040
+      },
+      "2023": {
+        "year": 2023,
+        "value": 225790,
+        "land": 59380,
+        "improvements": 166410
+      },
+      "2024": {
+        "year": 2024,
+        "value": 216513,
+        "land": 59380,
+        "improvements": 157133
+      }
+    },
+    "propertyTaxes": {
+      "2020": {
+        "year": 2020,
+        "total": 3023
+      },
+      "2021": {
+        "year": 2021,
+        "total": 3455
+      },
+      "2022": {
+        "year": 2022,
+        "total": 4077
+      },
+      "2023": {
+        "year": 2023,
+        "total": 4201
+      },
+      "2024": {
+        "year": 2024,
+        "total": 4065
+      }
+    },
+    "history": {
+      "2025-03-01": {
+        "event": "Sale",
+        "date": "2025-03-01T00:00:00.000Z",
+        "price": 199000
+      }
+    },
+    "owner": {
+      "names": [
+        "Fixture Owner Name"
+      ],
+      "type": "Individual",
+      "mailingAddress": {
+        "id": "5500-Grand-Lake-Dr,-San-Antonio,-TX-78244",
+        "formattedAddress": "5500 Grand Lake Dr, San Antonio, TX 78244",
+        "addressLine1": "5500 Grand Lake Dr",
+        "addressLine2": null,
+        "city": "San Antonio",
+        "state": "TX",
+        "stateFips": "48",
+        "zipCode": "78244"
+      }
+    },
+    "ownerOccupied": true
+  },
+  {
+    "id": "740-Bighouse-Way,-Little-Rock,-AR-72205",
+    "formattedAddress": "740 Bighouse Way, Little Rock, AR 72205",
+    "addressLine1": "740 Bighouse Way",
+    "addressLine2": null,
+    "city": "Little Rock",
+    "state": "AR",
+    "stateFips": "05",
+    "zipCode": "72205",
+    "county": "Pulaski",
+    "countyFips": "119",
+    "latitude": 34.749296,
+    "longitude": -92.284482,
+    "propertyType": "Single Family",
+    "bedrooms": 5,
+    "bathrooms": 4,
+    "squareFootage": 3600,
+    "lotSize": 8850,
+    "yearBuilt": 1978,
+    "assessorID": "00-TEST-0000",
+    "legalDescription": "TEST FIXTURE",
+    "subdivision": "TEST",
+    "zoning": "RH",
+    "lastSaleDate": "2026-10-05T00:00:00.000Z",
+    "lastSalePrice": 650000,
+    "hoa": {
+      "fee": 175
+    },
+    "features": {
+      "architectureType": "Contemporary",
+      "cooling": true,
+      "coolingType": "Central",
+      "exteriorType": "Wood",
+      "fireplace": true,
+      "fireplaceType": "Masonry",
+      "floorCount": 1,
+      "foundationType": "Slab / Mat / Raft",
+      "garage": true,
+      "garageSpaces": 2,
+      "garageType": "Garage",
+      "heating": true,
+      "heatingType": "Forced Air",
+      "pool": true,
+      "poolType": "Concrete",
+      "roofType": "Asphalt",
+      "roomCount": 5,
+      "unitCount": 1,
+      "viewType": "City"
+    },
+    "taxAssessments": {
+      "2020": {
+        "year": 2020,
+        "value": 142610,
+        "land": 23450,
+        "improvements": 119160
+      },
+      "2021": {
+        "year": 2021,
+        "value": 163440,
+        "land": 45050,
+        "improvements": 118390
+      },
+      "2022": {
+        "year": 2022,
+        "value": 197600,
+        "land": 49560,
+        "improvements": 148040
+      },
+      "2023": {
+        "year": 2023,
+        "value": 225790,
+        "land": 59380,
+        "improvements": 166410
+      },
+      "2024": {
+        "year": 2024,
+        "value": 216513,
+        "land": 59380,
+        "improvements": 157133
+      }
+    },
+    "propertyTaxes": {
+      "2020": {
+        "year": 2020,
+        "total": 3023
+      },
+      "2021": {
+        "year": 2021,
+        "total": 3455
+      },
+      "2022": {
+        "year": 2022,
+        "total": 4077
+      },
+      "2023": {
+        "year": 2023,
+        "total": 4201
+      },
+      "2024": {
+        "year": 2024,
+        "total": 4065
+      }
+    },
+    "history": {
+      "2026-10-05": {
+        "event": "Sale",
+        "date": "2026-10-05T00:00:00.000Z",
+        "price": 650000
+      }
+    },
+    "owner": {
+      "names": [
+        "Fixture Owner Name"
+      ],
+      "type": "Individual",
+      "mailingAddress": {
+        "id": "5500-Grand-Lake-Dr,-San-Antonio,-TX-78244",
+        "formattedAddress": "5500 Grand Lake Dr, San Antonio, TX 78244",
+        "addressLine1": "5500 Grand Lake Dr",
+        "addressLine2": null,
+        "city": "San Antonio",
+        "state": "TX",
+        "stateFips": "48",
+        "zipCode": "78244"
+      }
+    },
+    "ownerOccupied": true
+  },
+  {
+    "id": "850-Vacant-Lot-Rd,-Little-Rock,-AR-72205",
+    "formattedAddress": "850 Vacant Lot Rd, Little Rock, AR 72205",
+    "addressLine1": "850 Vacant Lot Rd",
+    "addressLine2": null,
+    "city": "Little Rock",
+    "state": "AR",
+    "stateFips": "05",
+    "zipCode": "72205",
+    "county": "Pulaski",
+    "countyFips": "119",
+    "latitude": 34.747848,
+    "longitude": -92.286241,
+    "propertyType": "Land",
+    "bedrooms": null,
+    "bathrooms": null,
+    "squareFootage": null,
+    "lotSize": 8850,
+    "yearBuilt": 1978,
+    "assessorID": "00-TEST-0000",
+    "legalDescription": "TEST FIXTURE",
+    "subdivision": "TEST",
+    "zoning": "RH",
+    "lastSaleDate": "2026-10-10T00:00:00.000Z",
+    "lastSalePrice": 45000,
+    "hoa": {
+      "fee": 175
+    },
+    "features": {
+      "architectureType": "Contemporary",
+      "cooling": true,
+      "coolingType": "Central",
+      "exteriorType": "Wood",
+      "fireplace": true,
+      "fireplaceType": "Masonry",
+      "floorCount": 1,
+      "foundationType": "Slab / Mat / Raft",
+      "garage": true,
+      "garageSpaces": 2,
+      "garageType": "Garage",
+      "heating": true,
+      "heatingType": "Forced Air",
+      "pool": true,
+      "poolType": "Concrete",
+      "roofType": "Asphalt",
+      "roomCount": 5,
+      "unitCount": 1,
+      "viewType": "City"
+    },
+    "taxAssessments": {
+      "2020": {
+        "year": 2020,
+        "value": 142610,
+        "land": 23450,
+        "improvements": 119160
+      },
+      "2021": {
+        "year": 2021,
+        "value": 163440,
+        "land": 45050,
+        "improvements": 118390
+      },
+      "2022": {
+        "year": 2022,
+        "value": 197600,
+        "land": 49560,
+        "improvements": 148040
+      },
+      "2023": {
+        "year": 2023,
+        "value": 225790,
+        "land": 59380,
+        "improvements": 166410
+      },
+      "2024": {
+        "year": 2024,
+        "value": 216513,
+        "land": 59380,
+        "improvements": 157133
+      }
+    },
+    "propertyTaxes": {
+      "2020": {
+        "year": 2020,
+        "total": 3023
+      },
+      "2021": {
+        "year": 2021,
+        "total": 3455
+      },
+      "2022": {
+        "year": 2022,
+        "total": 4077
+      },
+      "2023": {
+        "year": 2023,
+        "total": 4201
+      },
+      "2024": {
+        "year": 2024,
+        "total": 4065
+      }
+    },
+    "history": {
+      "2026-10-10": {
+        "event": "Sale",
+        "date": "2026-10-10T00:00:00.000Z",
+        "price": 45000
+      }
+    },
+    "owner": {
+      "names": [
+        "Fixture Owner Name"
+      ],
+      "type": "Individual",
+      "mailingAddress": {
+        "id": "5500-Grand-Lake-Dr,-San-Antonio,-TX-78244",
+        "formattedAddress": "5500 Grand Lake Dr, San Antonio, TX 78244",
+        "addressLine1": "5500 Grand Lake Dr",
+        "addressLine2": null,
+        "city": "San Antonio",
+        "state": "TX",
+        "stateFips": "48",
+        "zipCode": "78244"
+      }
+    },
+    "ownerOccupied": true
+  }
+]

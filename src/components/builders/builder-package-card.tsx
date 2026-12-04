@@ -2,7 +2,7 @@
 
 import type { Package } from "@/lib/pricing";
 import { OrderLink } from "@/components/order-link";
-import { consultUrl } from "@/lib/consult";
+import { callPath } from "@/lib/booking-paths";
 
 /**
  * One builder package with its full stack. Names, prices and line values all
@@ -146,7 +146,7 @@ export function PackageCard({
       <div className="mt-auto pt-4">
         {isCall ? (
           <a
-            href={consultUrl("builders")}
+            href={callPath("builders")}
             target="_blank"
             rel="noopener noreferrer"
             className={ctaClass}
@@ -164,7 +164,7 @@ export function PackageCard({
         )}
         <p className="mt-3 min-h-[32px] text-xs leading-relaxed text-fg-secondary">
           {isCall
-            ? "Set up on a free 30 minute call. Scope, sites and cadence are yours to set."
+            ? "Set up on a free call. Scope, sites and cadence are yours to set."
             : pkg.stepUp}
         </p>
       </div>

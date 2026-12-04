@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEPOSIT_COPY } from "@/lib/booking-paths";
 import { Eyebrow } from "@/components/eyebrow";
 import { HomeBooking, type BookingPackage } from "@/components/home-booking";
 import { getLiveProducts, sizeTiers, type ProductKey } from "@/lib/live-prices";
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
   description:
     "Enter the home's size, see your exact price, and book your listing shoot.",
   alternates: { canonical: "/book/home" },
+  openGraph: { title: "Book a Listing Shoot | Avery & Bryant", description: "See listing media prices and book in Central Arkansas.", url: "/book/home" },
 };
 
 export const revalidate = 600;
@@ -40,7 +42,8 @@ function optionLabel(title: string): string {
   return title.replace(/\s*\u2013\s*/g, " to ");
 }
 
-export default async function BookHomePage() {
+export default async function BookHomePage({ searchParams }: { searchParams: Promise<{ package?: string; price?: string }> }) {
+  const selected = await searchParams;
   const live = await getLiveProducts();
 
   const packages: BookingPackage[] = PACKAGES.flatMap(({ key, name }) => {
@@ -83,20 +86,24 @@ export default async function BookHomePage() {
         </h1>
         <p className="mt-5 max-w-[560px] text-base leading-relaxed text-fg-secondary md:text-lg">
           Tell us how big the home is. Every package shows its real price for
-          that size, the same price you&apos;ll see at checkout.
+          that size, before sales tax is added at checkout.
         </p>
 
         <div className="mt-14">
+          {selected.package ? <p className="mb-6">You picked {selected.package}{selected.price ? `, ${selected.price}` : ""}. Choose it on the next screen.</p> : null}
           {packages.length > 0 ? (
-            <HomeBooking packages={packages} singles={singles} />
+            <HomeBooking packages={packages} singles={singles} initialPackage={selected.package} />
           ) : (
-            <p className="rounded-lg border border-white/5 bg-card p-8 text-fg-secondary">
+            <div className="rounded-lg border border-white/5 bg-card p-8 text-fg-secondary">
+            <p>
               Live prices are not loading right now. Call{" "}
               <a href="tel:+15015022925" className="text-fg-strong hover:text-crimson">
                 (501) 502-2925
               </a>{" "}
               and we&apos;ll book it with you.
             </p>
+            <p className="mt-4 text-sm">{DEPOSIT_COPY}</p>
+            </div>
           )}
         </div>
       </div>

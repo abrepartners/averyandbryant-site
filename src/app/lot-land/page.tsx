@@ -13,7 +13,7 @@ export const metadata = {
   title:
     "Lot & Land Media: Aerial Parcel Kit, Land Marketing System & Vision Blueprint | Avery & Bryant",
   description:
-    "Professional aerial drone photography, ground-level photos, and video flyovers for lots, land, and development sites across Arkansas. Packages from $249, with labeled concept renderings available.",
+    "Professional aerial drone photography, ground-level photos, and video flyovers for lots, land, and development sites across Central Arkansas. Packages from $249, with labeled concept renderings available.",
 };
 
 const sellingPoints = [
@@ -53,7 +53,7 @@ const steps = [
   {
     number: "03",
     title: "Get Your Media",
-    description: "Edited photos and video delivered within 48 hours.",
+    description: "Edited photos delivered within 24 hours. Video delivered within 48 hours.",
   },
 ];
 
@@ -66,7 +66,7 @@ const faqs = [
   {
     question: "How fast do we get our media?",
     answer:
-      "Standard delivery is within 48 hours of the shoot, and most land shoots arrive sooner. Rush delivery is available if your listing needs to go live fast.",
+      "Photos are delivered within 24 hours of the shoot. Video delivery is within 48 hours, and most land shoots arrive sooner. Rush delivery is available if your listing needs to go live fast.",
   },
   {
     question: "Do you shoot land in Little Rock and Central Arkansas?",

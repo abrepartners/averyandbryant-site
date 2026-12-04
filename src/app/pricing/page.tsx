@@ -64,7 +64,7 @@ const verticals: {
     range: "From $299",
     rangeBasis: "per shoot",
     description:
-      "Professional photos, aerial drone, cinematic video, virtual tours, floor plans, and social reels. 48-hour delivery.",
+      "Professional photos, aerial drone, cinematic video, virtual tours, floor plans, and social reels. 24-hour photo delivery.",
     packages: rows(realEstatePricing.packages),
     samples: "/gallery/real-estate",
   },
@@ -152,7 +152,7 @@ const addOns = [
   { name: "3D Virtual Tour", note: "add-on" },
   { name: "2D Floor Plan", note: "add-on" },
   { name: "3D Floor Plan", note: "rendered" },
-  { name: "Virtual Staging", note: "per room" },
+  { name: "Virtual Staging", note: "$49 for up to 4 rooms, plus $15 per extra room" },
   { name: "Real Twilight Shoot", note: "golden hour" },
   { name: "Virtual Twilight", note: "day-to-dusk AI" },
   { name: "Boundary Overlays", note: "land listings" },
@@ -173,6 +173,7 @@ export default function PricingPage() {
             Every vertical.{" "}
             <span className="text-fg-secondary">Every package.</span>
           </h1>
+          <p className="mt-6 text-sm text-fg-secondary">A 50% deposit is taken when you book. Sales tax is added at checkout.</p>
           <p className="mt-6 text-[15px] text-fg-secondary max-w-xl leading-relaxed">
             Select your property type below to see full package details. Listing
             packages book online; commercial, multi-family one-offs and every
@@ -191,13 +192,13 @@ export default function PricingPage() {
       {/* ── VERTICAL CARDS ── */}
       <section className="py-16 md:py-24">
         <div className="mx-auto max-w-[1280px] px-6 md:px-12">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {verticals.map((v) => (
               <div
                 key={v.slug}
-                className="group flex flex-col bg-white/[0.03] border border-white/5 rounded-lg hover:border-crimson/40 transition-all duration-200"
+                className="group flex min-w-0 flex-col bg-white/[0.03] border border-white/5 rounded-lg hover:border-crimson/40 transition-all duration-200"
               >
-                <Link href={`/${v.slug}`} className="block flex-1 p-6">
+                <Link href={`/${v.slug}`} className="block min-w-0 flex-1 break-words p-6">
                   <p className="text-[9px] uppercase tracking-[0.25em] text-fg-secondary mb-3">
                     {v.tag}
                   </p>
@@ -334,7 +335,7 @@ export default function PricingPage() {
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center justify-center rounded border border-white/15 px-8 py-4 text-[11px] uppercase tracking-[0.2em] text-fg-strong transition-colors hover:border-white/30 hover:text-white"
             >
-              Book a free 30-min call
+              Book a free call
             </a>
           </div>
         </div>

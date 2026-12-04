@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import { usePathname } from "next/navigation";
+import { consultUrl } from "@/lib/consult";
 import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { MobileMenu } from "./mobile-menu";
@@ -30,10 +32,9 @@ const services = [
 const browse = [
   { label: "Gallery", href: "/gallery" },
   { label: "Pricing", href: "/pricing" },
+  { label: "Zillow Showcase", href: "/zillow-showcase" },
 ];
 
-const CONSULT_URL =
-  "https://api.leadconnectorhq.com/widget/booking/FYjHtkIcX1ebCSfCxQVc";
 
 const products = [
   {
@@ -45,6 +46,8 @@ const products = [
 ];
 
 export function Nav() {
+  const pathname = usePathname();
+  const consultHref = consultUrl(pathname.split("/")[1]);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -204,7 +207,7 @@ export function Nav() {
             </div>
 
             <a
-              href="https://api.leadconnectorhq.com/widget/booking/FYjHtkIcX1ebCSfCxQVc"
+              href={consultHref}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[11px] uppercase tracking-[0.15em] text-amber-200/70 transition-colors hover:text-amber-200"
@@ -244,7 +247,7 @@ export function Nav() {
       primary={[{ label: "Real Estate", href: "/real-estate" }, ...browse]}
       services={services}
       products={products}
-      consultHref={CONSULT_URL}
+      consultHref={consultHref}
     />
     </>
   );

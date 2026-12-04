@@ -41,10 +41,10 @@ export function OfferTerms({ guarantee }: { guarantee: Guarantee }) {
               Speed
             </p>
             <h3 className="mt-4 font-display text-2xl font-light tracking-tight text-fg md:text-[28px]">
-              Delivered within 48 hours.
+              Photos within 24 hours.
             </h3>
             <p className="mt-4 text-sm leading-relaxed text-fg-secondary">
-              Edited photos and video land within 48 hours of the shoot. Rush
+              Edited photos land within 24 hours of the shoot. Video lands within 48 hours. Rush
               is available when a launch or a lender meeting is on the
               calendar.
             </p>
@@ -62,7 +62,7 @@ export function OfferTerms({ guarantee }: { guarantee: Guarantee }) {
               One call. Then we work around the build.
             </h3>
             <p className="mt-4 text-sm leading-relaxed text-fg-secondary">
-              Scope, sites and cadence are set on a free 30 minute call. After
+              Scope, sites and cadence are set on a free call. After
               that, one finished home takes about two minutes to book online.
             </p>
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { DEPOSIT_COPY } from "@/lib/booking-paths";
 import Image from "next/image";
 import { useActionState, useState } from "react";
 import { startHomeBooking, type HomeBookingState } from "@/app/book/home/actions";
@@ -51,14 +52,16 @@ type Pick = {
 export function HomeBooking({
   packages,
   singles,
+  initialPackage,
 }: {
   packages: BookingPackage[];
   singles: SingleService[];
+  initialPackage?: string;
 }) {
   const [state, formAction, pending] = useActionState(startHomeBooking, initialState);
   const [typed, setTyped] = useState(String(START_SQFT));
   const [chosen, setChosen] = useState(
-    packages.find((p) => p.recommended)?.name ?? packages[0]?.name ?? "",
+    packages.find((p) => p.name === initialPackage)?.name ?? packages.find((p) => p.recommended)?.name ?? packages[0]?.name ?? "",
   );
 
   const sqft = Number(typed.replace(/[^\d]/g, "")) || 0;
@@ -335,6 +338,8 @@ export function HomeBooking({
         </div>
       </fieldset>
 
+      <p className="text-sm text-fg-secondary">{DEPOSIT_COPY}</p>
+      {!sized ? <p>Enter a home size to continue.</p> : null}
       {/* 03 Contact */}
       <fieldset disabled={pending || !sized}>
         <legend className="contents">
@@ -399,7 +404,7 @@ export function HomeBooking({
                 {pending ? "Starting your order" : "Continue to scheduling"}
               </button>
               <p className="mt-4 text-xs leading-relaxed text-fg-secondary">
-                Next you&apos;ll enter the address, home size and how we get in,
+                {pick?.price != null ? `You picked ${pick.label}, ${dollars(pick.price)}. Choose it on the next screen. ` : ""}Next you&apos;ll enter the address, home size and how we get in,
                 pick the same service and choose your date. The prices there
                 match these.
               </p>

@@ -36,7 +36,7 @@ const STAGES: Stage[] = [
     name: "Plan",
     sheet: "A-101",
     headline: "Put the media on the build schedule.",
-    body: "One free 30 minute call sets the scope, the sites and the cadence. No pitch deck.",
+    body: "One free call sets the scope, the sites and the cadence. No pitch deck.",
     shot: "Nothing yet. This is the planning call.",
     offer: "call",
   },
@@ -75,8 +75,8 @@ const STAGES: Stage[] = [
   {
     name: "Finished",
     sheet: "A-501",
-    headline: "Launch with everything, in 48 hours.",
-    body: "40+ photos, drone, a 60 to 90 second film, four reels and a floor plan, delivered within 48 hours of the shoot.",
+    headline: "Launch with photos in 24 hours.",
+    body: "40+ photos delivered within 24 hours of the shoot. Drone, a 60 to 90 second film, four reels and a floor plan delivered within 48 hours.",
     shot: "One shoot of the finished home.",
     offer: 1,
   },
@@ -225,7 +225,7 @@ export function ProcessFilm({
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[48px] items-center justify-center rounded bg-crimson px-7 text-[11px] font-medium uppercase tracking-[0.2em] text-white transition-all duration-300 hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)]"
               >
-                Book a builder call
+                Book a free call
               </a>
               <a
                 href="#work"
@@ -241,7 +241,7 @@ export function ProcessFilm({
               </a>
             </div>
             <p className="mt-3 hidden text-xs text-fg-secondary md:block">
-              Free 30 minutes. No pitch deck.
+              Free call. No pitch deck.
             </p>
           </div>
         </div>
@@ -307,7 +307,7 @@ export function ProcessFilm({
                           Free
                         </span>
                         <span className="mt-1 block text-[10px] uppercase tracking-[0.2em] text-fg-secondary">
-                          30 minutes
+                          On a call
                         </span>
                       </span>
                     </a>

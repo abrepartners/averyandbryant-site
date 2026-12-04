@@ -76,12 +76,12 @@ export const realEstatePricing: VerticalPricing = {
     text: "Not happy with your media? Tell us within 7 days of delivery and we'll reshoot it free. “Not happy” means an issue with our work: exposure, color, composition, or a missed shot from your agreed shot list. It doesn't cover property condition, weather, or changes made to the home after the shoot.",
   },
   scarcity:
-    "We partner with 5 new agents per month to protect our 48-hour turnaround.",
+    "We partner with 5 new agents per month to protect our 24-hour photo turnaround.",
   packages: [
     {
       name: "Listing Launch Kit",
       price: "From $299",
-      tag: "Market-ready in 48 hours",
+      tag: "Photos ready in 24 hours",
       bestFor: "Getting a listing live with photos, a floor plan and the MLS extras",
       priceBasis: "starting at",
       keyInclusions: [
@@ -108,7 +108,7 @@ export const realEstatePricing: VerticalPricing = {
           isBonus: true,
         },
         {
-          label: "48-Hour Photo Delivery Guarantee",
+          label: "24-Hour Photo Delivery Guarantee",
           value: "$99",
           isBonus: true,
         },
@@ -163,7 +163,7 @@ export const realEstatePricing: VerticalPricing = {
       price: "From $849",
       tag: "Every listing is an event",
       bestFor:
-        "Running a full launch campaign: cinematic video, four reels, staging and a property website",
+        "Running a full launch campaign: cinematic property video, four reels and staging",
       priceBasis: "starting at",
       keyInclusions: [
         "50+ photos",
@@ -173,7 +173,7 @@ export const realEstatePricing: VerticalPricing = {
         "Single-property website",
       ],
       stepUp:
-        "Adds to Domination: 10 more photos, the cinematic video, three more reels (4 total), 3 staged rooms, a second twilight image, a property website and 2 presentation graphics.",
+        "Adds to Domination: 10 more photos, the cinematic property video, three more reels (4 total), 3 staged rooms, a second twilight image, a property website and 2 presentation graphics.",
       // Ruling (Thomas, 2026-09-21): Takeover carries exactly four reels. The
       // Cinematic Listing Reel is inherited from Domination; the other three
       // are listed here. Never present this as 5 reels.
@@ -192,7 +192,7 @@ export const realEstatePricing: VerticalPricing = {
             "3 more reels: Trailer-style (:10 to :15), Viral-style (with the realtor), Lifestyle (neighborhood). 4 reels total with the Cinematic Listing Reel",
           value: "$595",
         },
-        { label: "Virtual Staging (3 rooms)", value: "$147" },
+        { label: "Virtual Staging (3 rooms)", value: "$49" },
         { label: "Second Virtual Twilight Image", value: "$39" },
         {
           label: "Single-Property Website",
@@ -261,8 +261,8 @@ export const realEstatePricing: VerticalPricing = {
     { title: "Drone Photos + Video", price: "$150" },
     { title: "3D Virtual Tour", price: "$299" },
     { title: "2D Floor Plan", price: "$99" },
-    { title: "3D Floor Plan", price: "$149" },
-    { title: "Virtual Staging", price: "$49/room" },
+    { title: "3D Rendered Floor Plan", price: "$149" },
+    { title: "Virtual Staging", price: "$49 for up to 4 rooms, plus $15 per extra room" },
     { title: "Real Twilight Shoot", price: "$245" },
     { title: "Virtual Twilight", price: "$39/image" },
     { title: "Proximity Map", price: "$39" },
@@ -376,7 +376,7 @@ export const buildersPricing: VerticalPricing = {
       valueItems: [
         { label: "Everything in Builder Marketing System", value: "$1,701" },
         { label: "3D Virtual Tour", value: "$299" },
-        { label: "Virtual Staging (3 rooms)", value: "$147" },
+        { label: "Virtual Staging (3 rooms)", value: "$49" },
         { label: "Real Twilight Hero Shot", value: "$245" },
         {
           label: "Single-Property Website",
@@ -397,7 +397,7 @@ export const buildersPricing: VerticalPricing = {
     { title: "Single Visit (progress photos + drone)", price: "$295" },
     { title: "Cinematic Property Video", price: "From $295" },
     { title: "3D Virtual Tour", price: "$299" },
-    { title: "Virtual Staging", price: "$49/room" },
+    { title: "Virtual Staging", price: "$49 for up to 4 rooms, plus $15 per extra room" },
     { title: "Real Twilight Shoot", price: "$245" },
     { title: "Social Reel (single)", price: "$195" },
   ],
@@ -501,7 +501,7 @@ export const airbnbPricing: VerticalPricing = {
         { label: "Everything in Revenue Boost System", value: "$1,081" },
         { label: "Cinematic Video Tour (60s)", value: "$295" },
         { label: "4-Reel Social Pack", value: "$595" },
-        { label: "Virtual Staging (3 rooms)", value: "$147" },
+        { label: "Virtual Staging (3 rooms)", value: "$49" },
         {
           label: "Superhost Marketing Kit, branded graphics",
           value: "$149",
@@ -522,7 +522,7 @@ export const airbnbPricing: VerticalPricing = {
     { title: "Social Reel (single)", price: "$195" },
     { title: "Drone Photos + Video", price: "$150" },
     { title: "3D Virtual Tour", price: "$299" },
-    { title: "Virtual Staging", price: "$49/room" },
+    { title: "Virtual Staging", price: "$49 for up to 4 rooms, plus $15 per extra room" },
     { title: "2D Floor Plan", price: "$99" },
   ],
 };
@@ -798,7 +798,7 @@ export const multiFamilyPricing: VerticalPricing = {
     { title: "3D Virtual Tour (per unit)", price: "$299" },
     { title: "Social Reel (single)", price: "$195" },
     { title: "Floor Plan (per type)", price: "$99" },
-    { title: "Virtual Staging", price: "$49/room" },
+    { title: "Virtual Staging", price: "$49 for up to 4 rooms, plus $15 per extra room" },
   ],
 };
 

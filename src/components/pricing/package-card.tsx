@@ -24,6 +24,7 @@ type PackageCardProps = {
   vertical?: Vertical;
   /** Consult-calendar interest tag for call-based cards without an order vertical. */
   interest?: string;
+  callHref?: string;
   ctaHref?: string;
   ctaLabel?: string;
   ctaTarget?: string;
@@ -61,6 +62,7 @@ export function PackageCard({
   pkg,
   vertical,
   interest,
+  callHref,
   ctaHref,
   ctaLabel,
   ctaTarget,
@@ -163,7 +165,7 @@ export function PackageCard({
         <div className="mt-8">{children}</div>
       ) : isCall ? (
         <a
-          href={consultUrl(interest ?? vertical ?? "program")}
+          href={callHref ?? consultUrl(interest ?? vertical ?? "program")}
           target="_blank"
           rel="noopener noreferrer"
           className={ctaClass}
@@ -173,7 +175,7 @@ export function PackageCard({
       ) : vertical ? (
         <OrderLink
           vertical={vertical}
-          params={{ package: pkg.name }}
+          params={{ package: pkg.name, price: pkg.price }}
           className={ctaClass}
         >
           {label}
@@ -190,7 +192,7 @@ export function PackageCard({
       ) : null}
       {isCall && (
         <p className="mt-3 text-[11px] text-fg-secondary">
-          Programs are set up on a free 30-minute call, not booked online.
+          Programs are set up on a free call, not booked online.
         </p>
       )}
       {vertical && (

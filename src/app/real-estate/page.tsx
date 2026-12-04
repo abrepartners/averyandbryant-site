@@ -18,7 +18,7 @@ export const metadata = {
   title:
     "Real Estate Media: Listing Launch Kit, Domination System & Market Takeover | Avery & Bryant",
   description:
-    "Professional photography, cinematic video tours, aerial drone, 3D virtual tours, and floor plans for real estate listings across Arkansas. Packages from $299 with 48-hour delivery guarantee.",
+    "Professional photography, cinematic video tours, aerial drone, 3D virtual tours, and floor plans for real estate listings across Central Arkansas. Packages from $299 with a 24-hour photo delivery guarantee.",
 };
 
 const heroFrame = {
@@ -62,7 +62,7 @@ const faqs = [
   {
     question: "How fast do we get our media?",
     answer:
-      "Standard delivery is within 48 hours of the shoot, and most listing media arrives sooner. If you are working against a tight deadline, rush delivery is available as an add-on.",
+      "Photos are delivered within 24 hours of the shoot. Video delivery is within 48 hours, and most listing photos arrive sooner. If you are working against a tight deadline, rush delivery is available as an add-on.",
   },
   {
     question: "Do you serve Little Rock and Central Arkansas?",
@@ -171,6 +171,7 @@ export default function RealEstatePage() {
             </div>
           )}
 
+      <p className="mx-auto max-w-[1280px] px-6 py-6 text-sm text-fg-secondary">A 50% deposit is taken when you book. Sales tax is added at checkout.</p>
           <div className="mt-16 grid gap-6 md:grid-cols-3">
             {packages.map((pkg) => (
               <PackageCard key={pkg.name} pkg={pkg} vertical="real-estate" />
@@ -197,7 +198,7 @@ export default function RealEstatePage() {
       <ConsultCTA
         interest="real-estate"
         headline="Not sure which package fits your listing?"
-        subhead="Book a free 30-minute call. Describe the listing and we'll tell you exactly which package fits and what it'll cost. No pitch, just a clear answer."
+        subhead="Book a free call. Describe the listing and we'll tell you exactly which package fits and what it'll cost. No pitch, just a clear answer."
       />
 
       {/* ── CTA ── */}
