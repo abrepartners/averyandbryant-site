@@ -32,7 +32,7 @@ export const CALENDARS: Record<
     id: "FYjHtkIcX1ebCSfCxQVc",
     name: "Free Consultation",
     minutes: 30,
-    label: "Book a free 30-min call",
+    label: "Book a free call",
   },
   branding: {
     id: "tNt0kfl0lxd9Ijm1hecR",

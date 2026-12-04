@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CALENDARS, calendarUrlFor, type CalendarService } from "@/lib/consult";
 
-// Free Consultation calendar in GHL (30-min slots, published). Deep-linked with
+// Free Consultation calendar in GHL (published). Deep-linked with
 // ?interest=<vertical> so the team sees context before the call.
 
 type ConsultCTAProps = {
@@ -10,6 +10,7 @@ type ConsultCTAProps = {
    * "studio", "branding". Prefills into the consult form.
    */
   interest: string;
+  href?: string;
   /**
    * Optional headline override. Default copy adapts to a generic case.
    */
@@ -27,13 +28,14 @@ type ConsultCTAProps = {
 
 export function ConsultCTA({
   interest,
+  href,
   headline,
   subhead,
   service = "consult",
 }: ConsultCTAProps) {
   const specific = service === "consult" && ["commercial", "builders", "multi-family", "fsbo"].includes(interest);
   const cal = specific ? { minutes: 20, label: "Book a free call" } : CALENDARS[service];
-  const url = calendarUrlFor(service, interest);
+  const url = href ?? calendarUrlFor(service, interest);
 
   return (
     <section

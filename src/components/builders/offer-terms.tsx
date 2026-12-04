@@ -62,7 +62,7 @@ export function OfferTerms({ guarantee }: { guarantee: Guarantee }) {
               One call. Then we work around the build.
             </h3>
             <p className="mt-4 text-sm leading-relaxed text-fg-secondary">
-              Scope, sites and cadence are set on a free 30 minute call. After
+              Scope, sites and cadence are set on a free call. After
               that, one finished home takes about two minutes to book online.
             </p>
           </div>

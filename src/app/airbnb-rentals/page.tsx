@@ -371,7 +371,7 @@ export default function AirbnbRentalsPage() {
       <ConsultCTA
         interest="airbnb-rentals"
         headline="Running multiple rentals or a whole portfolio?"
-        subhead="One property is easy, ten is a content program. Free 30-min call to talk batch shoots, seasonal refreshes, and recurring rates."
+        subhead="One property is easy, ten is a content program. A free call to talk batch shoots, seasonal refreshes, and recurring rates."
       />
 
       {/* ── CTA ── */}

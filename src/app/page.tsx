@@ -357,7 +357,7 @@ const nextSteps = [
     num: "01",
     title: "Scope and select",
     description:
-      "Pick a package online, or take a free 30-minute call for commercial, multi-family and monthly programs.",
+      "Pick a package online, or take a free call for commercial, multi-family and monthly programs.",
   },
   {
     num: "02",
@@ -814,7 +814,7 @@ export default function HomePage() {
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-fg-secondary md:text-lg">
             Listing shoots book online in under 2 minutes. Complex or ongoing
-            projects start with a free 30-minute call.
+            projects start with a free call.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link

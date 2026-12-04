@@ -10,7 +10,7 @@ import {
   commercialSpecialty,
   commercialGuarantee,
 } from "@/lib/pricing";
-import { consultUrl } from "@/lib/consult";
+import { callPath } from "@/lib/booking-paths";
 import { PortfolioVideos } from "@/components/portfolio-videos";
 
 export const metadata = {
@@ -74,7 +74,7 @@ const faqs = [
   {
     question: "How much does commercial photography cost in Arkansas?",
     answer:
-      "One-off commercial photography is sized to your square footage: photos start at $295 for a single suite or small building, and a free 30-minute scope call produces the exact number. The listing packages and hospitality package on this page are fixed prices; the dealership program is monthly and set up on a call.",
+      "One-off commercial photography is sized to your square footage: photos start at $295 for a single suite or small building, and a free scope call produces the exact number. The listing packages and hospitality package on this page are fixed prices; the dealership program is monthly and set up on a call.",
   },
   {
     question: "How fast do we get our media?",
@@ -195,7 +195,7 @@ export default function CommercialPage() {
               </p>
             </div>
             <a
-              href={consultUrl("commercial")}
+              href={callPath("commercial")}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center justify-center rounded bg-crimson px-8 py-4 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)] md:justify-self-end"
@@ -260,6 +260,7 @@ export default function CommercialPage() {
               <PackageCard
                 key={pkg.name}
                 pkg={pkg}
+                callHref={callPath("commercial")}
                 interest="commercial"
                 ctaHref={QUOTE_EMAIL}
                 ctaLabel="Book a 20 minute commercial call"
@@ -349,9 +350,10 @@ export default function CommercialPage() {
       <FaqSection faqs={faqs} />
 
       <ConsultCTA
+        href={callPath("commercial")}
         interest="commercial"
         headline="Not sure which track you are on?"
-        subhead="Listing a property, or a business that needs content every month: the free 30-minute call sorts that out, sizes any one-off photography to your square footage, and ends with a written quote."
+        subhead="Listing a property, or a business that needs content every month: the free call sorts that out, sizes any one-off photography to your square footage, and ends with a written quote."
       />
 
       {/* ── CTA ── */}

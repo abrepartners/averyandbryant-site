@@ -335,7 +335,7 @@ export default function PricingPage() {
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center justify-center rounded border border-white/15 px-8 py-4 text-[11px] uppercase tracking-[0.2em] text-fg-strong transition-colors hover:border-white/30 hover:text-white"
             >
-              Book a free 30-min call
+              Book a free call
             </a>
           </div>
         </div>
