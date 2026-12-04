@@ -1,137 +1,37 @@
 import Link from "next/link";
-import { Eyebrow } from "@/components/eyebrow";
+import { DEPOSIT_COPY, SELF_STORAGE_FORM_URL, ZILLOW_SHOWCASE_FORM_URL } from "@/lib/booking-paths";
 export const metadata = {
+  title: "Choose Your Booking | Avery & Bryant",
+  description: "Choose listing media, commercial, multifamily, builder or Zillow media in Central Arkansas.",
   alternates: { canonical: "/book" },
-  title: "Book a Shoot | Little Rock & Central Arkansas | Avery & Bryant",
-  description:
-    "Book professional real estate media across Central Arkansas. Listing photography, drone, video tours, and more. Book online in under 2 minutes.",
+  openGraph: { title: "Choose Your Booking | Avery & Bryant", description: "Find the right media booking path in Central Arkansas.", url: "/book" },
 };
-
-const expectations = [
-  "Book online in under 2 minutes",
-  "Confirmation text with shoot details",
-  "We show up on time, every time",
-  "Photos delivered within 48 hours",
+const choices = [
+  { id: "home", name: "A home for sale", help: "Real estate listing media, with prices by home size.", href: "/book/home" },
+  { id: "commercial", name: "A commercial property", help: "Commercial work is quoted on a short call.", href: "/call/commercial" },
+  { id: "multifamily", name: "Apartments or a multifamily community", help: "Plan your community media on a free 20 minute call.", href: "/call/multifamily" },
+  { id: "builders", name: "New construction for a builder", help: "Plan your builder media on a free 20 minute call.", href: "/call/builders" },
+  { id: "zillow", name: "Zillow Showcase media", help: "Photography, a Zillow 3D Home tour and an interactive floor plan.", href: ZILLOW_SHOWCASE_FORM_URL ?? "/order/real-estate?package=Zillow%20Showcase%20media&price=%24249.99" },
+  { id: "other", name: "Something else", help: "Rentals, headshots, branding or not sure: start with a general consult.", href: "/call/consult" },
 ];
-
-export default function BookPage() {
-  return (
-    <>
-      {/* Hero */}
-      <section className="relative flex min-h-[60vh] items-center justify-center overflow-hidden">
-        <div className="absolute left-8 top-24 h-20 w-20 border-l border-t border-crimson/20" />
-        <div className="absolute bottom-24 right-8 h-20 w-20 border-b border-r border-crimson/20" />
-
-        <div className="relative z-10 mx-auto max-w-[1280px] px-6 text-center md:px-12">
-          <Eyebrow className="mb-8">Book a Shoot</Eyebrow>
-
-          <h1 className="font-display text-[clamp(32px,6vw,72px)] font-extralight leading-[1.1] tracking-tight text-fg">
-            Let&apos;s make your listings
-            <br />
-            <span className="text-fg-secondary">stand out.</span>
-          </h1>
-
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-fg-secondary md:text-lg">
-            Book in under 2 minutes. Serving Central Arkansas, from Little Rock
-            to Hot Springs.
-          </p>
-        </div>
-      </section>
-
-      {/* Booking Card */}
-      <section className="border-t border-border py-16 md:py-24">
-        <div className="mx-auto max-w-[480px] px-6 md:px-12">
-          {/* Home listing */}
-          <Link
-            href="/book/home"
-            className="group block rounded-lg border border-white/5 bg-card p-10 text-center transition-all hover:border-crimson/30 hover:bg-crimson/5 md:p-12"
-          >
-            <h2 className="font-display text-2xl font-extralight text-fg transition-colors group-hover:text-crimson md:text-3xl">
-              Home listing
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-fg-secondary">
-              See your exact price by home size, then pick your date.
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-fg-secondary">
-              Little Rock, Benton, Conway, Hot Springs & surrounding areas
-            </p>
-            <div className="mt-4 space-y-1 text-sm text-fg-secondary">
-              <p>12521 Kanis Rd, Little Rock, AR 72211</p>
-              <p>(501) 502-2925</p>
-            </div>
-            <div className="mt-8 inline-block rounded bg-crimson px-10 py-4 text-[11px] uppercase tracking-[0.2em] text-white transition-all group-hover:bg-crimson-dark group-hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)]">
-              Book a listing shoot
-            </div>
-          </Link>
-          <div className="mt-8 text-sm text-fg-secondary">
-            <h2 className="text-fg">Other property types</h2>
-            <ul className="mt-3 space-y-3">
-              {[
-                ["/order/airbnb-rentals", "Airbnb and rentals"],
-                ["/order/multi-family", "Multi-family"],
-                ["/order/lot-land", "Lots and land"],
-                ["/order/builders", "Builders and business"],
-              ].map(([href, label]) => (
-                <li key={href}><Link href={href} className="transition-colors hover:text-crimson">{label}</Link></li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Info */}
-      <section className="border-t border-border py-16 md:py-24">
-        <div className="mx-auto max-w-[800px] px-6 text-center md:px-12">
-          <div className="space-y-4 text-sm text-fg-secondary">
-            <p>
-              <span className="text-fg-secondary">Email</span>{" "}
-              <a
-                href="mailto:book@averyandbryant.com"
-                className="text-fg-strong transition-colors hover:text-crimson"
-              >
-                book@averyandbryant.com
-              </a>
-            </p>
-            <p>
-              <span className="text-fg-secondary">Instagram</span>{" "}
-              <a
-                href="https://instagram.com/averyandbryant.lr"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-fg-strong transition-colors hover:text-crimson"
-              >
-                @averyandbryant.lr
-              </a>
-            </p>
-          </div>
-          <div className="mt-8 border-t border-border pt-8">
-            <p className="text-sm text-fg-secondary">Or call us directly</p>
-            <a
-              href="tel:+15015022925"
-              className="mt-3 inline-block text-lg text-fg-strong transition-colors hover:text-crimson"
-            >
-              (501) 502-2925
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* What to Expect */}
-      <section className="border-t border-border py-16 md:py-24">
-        <div className="mx-auto max-w-[800px] px-6 md:px-12">
-          <h2 className="mb-8 text-center font-display text-[clamp(24px,4vw,48px)] font-extralight tracking-tight text-fg">
-            What to expect
-          </h2>
-          <ul className="space-y-4">
-            {expectations.map((item) => (
-              <li key={item} className="flex items-start gap-3 text-fg-secondary">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson" />
-                <span className="text-base">{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </>
-  );
+export default async function BookPage({ searchParams }: { searchParams: Promise<{ path?: string; package?: string; price?: string }> }) {
+  const query = await searchParams;
+  const chosen = choices.find((choice) => choice.id === query.path);
+  return <section className="py-24 md:py-32"><div className="mx-auto max-w-[800px] px-6 md:px-12">
+    <h1 className="font-display text-4xl font-light text-fg">{chosen ? "Is the property in Central Arkansas?" : "What do you need?"}</h1>
+    <p className="mt-6 text-fg-secondary">{chosen ? "We serve Central Arkansas, including Little Rock, Benton, Conway and Hot Springs." : "Choose your service, then confirm the location."}</p>
+    {chosen ? <div className="mt-10 space-y-6 rounded border border-white/10 p-6">
+      <h2 className="text-xl text-fg">{chosen.name}</h2><p>{chosen.help}</p>
+      {query.package ? <p>You picked {query.package}{query.price ? `, ${query.price}` : ""}. Choose it on the next screen.</p> : null}
+      {chosen.id === "zillow" && !ZILLOW_SHOWCASE_FORM_URL ? <p>The dedicated Showcase form is being prepared. Confirm Showcase availability with us before ordering on the current listing form.</p> : null}
+      <Link className="inline-flex min-h-[44px] items-center rounded bg-crimson px-6 py-3 text-white" href={chosen.href + (chosen.id === "home" && query.package ? `?package=${encodeURIComponent(query.package)}&price=${encodeURIComponent(query.price ?? "")}` : "")}>Yes, continue</Link>
+      <p><Link className="inline-flex min-h-[44px] items-center underline" href="/call/consult">Outside Central Arkansas? Ask us first</Link></p>
+      <Link className="inline-flex min-h-[44px] items-center underline" href="/book">Choose another service</Link>
+    </div> : <div className="mt-10 divide-y divide-white/10">{choices.map((choice) => <div key={choice.id} className="py-5">
+      <Link className="block min-h-[44px] py-3 text-fg hover:text-crimson" href={`/book?path=${choice.id}`}><h2 className="text-xl">{choice.name}</h2><p className="mt-2 text-sm text-fg-secondary">{choice.help}</p></Link>
+      {choice.id === "commercial" ? <Link className="inline-flex min-h-[44px] items-center text-sm underline" href={SELF_STORAGE_FORM_URL ?? "/book/self-storage"}>Self storage facility? Book a set package</Link> : null}
+    </div>)}</div>}
+    <p className="mt-10 text-sm text-fg-secondary">{DEPOSIT_COPY}</p>
+    <p className="mt-4 text-sm text-fg-secondary">Listing photos delivered within 24 hours. 12521 Kanis Road, Little Rock, AR 72211.</p>
+  </div></section>;
 }

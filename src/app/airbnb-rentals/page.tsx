@@ -14,7 +14,7 @@ export const metadata = {
   title:
     "Airbnb / Rentals Media: Revenue Ready Kit, Boost System & 5-Star Showcase | Avery & Bryant",
   description:
-    "Professional photography, video tours, drone, and twilight media for Airbnb and short-term rental properties across Arkansas. Packages from $449 with a satisfaction reshoot guarantee.",
+    "Professional photography, video tours, drone, and twilight media for Airbnb and short-term rental properties across Central Arkansas. Packages from $449 with a satisfaction reshoot guarantee.",
 };
 
 const heroFrame = {
@@ -146,7 +146,7 @@ const sellingPoints = [
   {
     title: "Fast Turnaround",
     description:
-      "Photos delivered within 48 hours. Your listing goes live faster, and you start earning sooner.",
+      "Photos delivered within 24 hours. Your listing goes live faster, and you start earning sooner.",
   },
 ];
 
@@ -164,7 +164,7 @@ const steps = [
   {
     number: "03",
     title: "Get Your Media",
-    description: "Edited photos and video delivered within 48 hours.",
+    description: "Edited photos delivered within 24 hours. Video delivered within 48 hours.",
   },
 ];
 
@@ -177,7 +177,7 @@ const faqs = [
   {
     question: "How fast do we get our media?",
     answer:
-      "Standard delivery is within 48 hours of the shoot, and most rental shoots arrive sooner. Need your listing live for the weekend? Rush delivery is available as an add-on.",
+      "Photos are delivered within 24 hours of the shoot. Video delivery is within 48 hours, and most rental shoots arrive sooner. Need your listing live for the weekend? Rush delivery is available as an add-on.",
   },
   {
     question:

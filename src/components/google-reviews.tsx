@@ -117,7 +117,7 @@ export async function GoogleReviews({ max = 3 }: { max?: number }) {
                   {author}
                   {r.relativePublishTimeDescription ? (
                     <span className="text-fg-secondary">
-                      {" · "}
+                      {", "}
                       {r.relativePublishTimeDescription}
                     </span>
                   ) : null}

@@ -16,7 +16,7 @@ export const metadata = {
   title:
     "Multi-Family & Apartment Media: Leasing Launch Kit, Property Command & Domination Suite | Avery & Bryant",
   description:
-    "Professional photography, drone aerials, video tours, and virtual staging for apartment complexes and multi-family properties across Arkansas. Community sets from $295 plus model units from $165, sized to your square footage; packages from $995.",
+    "Professional photography, drone aerials, video tours, and virtual staging for apartment complexes and multi-family properties across Central Arkansas. Community sets from $295 plus model units from $165, sized to your square footage; packages from $995.",
 };
 
 const sellingPoints = [
@@ -58,7 +58,7 @@ const steps = [
   {
     number: "03",
     title: "Get Your Media",
-    description: "Edited photos and video delivered within 48 hours.",
+    description: "Edited photos delivered within 24 hours. Video delivered within 48 hours.",
   },
 ];
 
@@ -71,7 +71,7 @@ const faqs = [
   {
     question: "How fast do we get our media?",
     answer:
-      "Standard delivery is within 48 hours of the shoot. If your leasing team is working against a launch date, rush delivery is available.",
+      "Photos are delivered within 24 hours of the shoot. Video delivery is within 48 hours. If your leasing team is working against a launch date, rush delivery is available.",
   },
   {
     question: "Do you serve Little Rock and Central Arkansas?",
@@ -180,7 +180,7 @@ export default function MultiFamilyPage() {
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center justify-center rounded bg-crimson px-8 py-4 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)] md:justify-self-end"
             >
-              Book a free 30-min call
+              Book a free call
             </a>
           </div>
         </div>
@@ -299,7 +299,7 @@ export default function MultiFamilyPage() {
             Ready to reduce vacancy rates?
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-fg-secondary md:text-lg">
-            Book a shoot in under 2 minutes. Professional media that fills units
+            Plan your community media on a free 20 minute call. Professional media that fills units
             faster.
           </p>
           <div className="mt-10">

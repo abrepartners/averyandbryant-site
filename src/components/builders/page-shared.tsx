@@ -17,7 +17,7 @@ export const builderFaqs = [
   {
     question: "How fast do we get our media?",
     answer:
-      "Standard delivery is within 48 hours of the shoot. If a model home launch or investor meeting is on the calendar, rush delivery is available.",
+      "Photos are delivered within 24 hours of the shoot. Video delivery is within 48 hours. If a model home launch or investor meeting is on the calendar, rush delivery is available.",
   },
   {
     question: "Do you work with builders in Little Rock and Central Arkansas?",
@@ -72,7 +72,7 @@ export function BuildersClose({ consultHref }: { consultHref: string }) {
               rel="noopener noreferrer"
               className="inline-flex min-h-[52px] items-center justify-center rounded bg-crimson px-9 text-[11px] font-medium uppercase tracking-[0.2em] text-white transition-all duration-300 hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)]"
             >
-              Book a builder call
+              Book a free call
             </a>
             <a
               href="#packages"

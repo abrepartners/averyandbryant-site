@@ -7,12 +7,12 @@ import { Eyebrow } from "@/components/eyebrow";
 const slides = [
   {
     src: "/images/studio/carousel-1.jpg",
-    alt: "The Spot podcast studio — Studio A set in Little Rock",
+    alt: "The Spot podcast studio, Studio A set in Little Rock",
     caption: "Studio A: The Podcast Set",
   },
   {
     src: "/images/studio/carousel-2.jpg",
-    alt: "The Spot production room — Studio B set in Little Rock",
+    alt: "The Spot production room, Studio B set in Little Rock",
     caption: "Studio B: Production Room",
   },
   {

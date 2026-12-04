@@ -152,7 +152,7 @@ function MarketYourBuild() {
           Book this shoot
         </OrderLink>
         <p className="mt-3 text-xs leading-relaxed text-fg-secondary">
-          Give us the home and a date. Photos are back within 48 hours.
+          Give us the home and a date. Photos are back within 24 hours.
         </p>
       </div>
     </article>

@@ -18,11 +18,11 @@ export const metadata = {
   title:
     "Commercial Media: CRE Launch, Command System, Dealership & Hospitality | Avery & Bryant",
   description:
-    "Professional commercial photography, drone, and video for dealerships, offices, retail, restaurants, industrial, and hospitality properties across Arkansas. Photos from $295, sized to your square footage; listing packages from $995.",
+    "Professional commercial photography, drone, and video for dealerships, offices, retail, restaurants, industrial, and hospitality properties across Central Arkansas. Photos from $295, sized to your square footage; listing packages from $995.",
 };
 
 const QUOTE_EMAIL =
-  "mailto:book@averyandbryant.com?subject=Commercial%20Media%20Quote";
+  "/call/commercial";
 
 const heroFrame = commercialHeroFrame;
 const portfolioGroups = commercialGroups;
@@ -55,7 +55,7 @@ const steps = [
     number: "01",
     title: "Scope Call",
     description:
-      "A free 30-minute call to align on property, square footage, use cases, and deliverables.",
+      "A free 20 minute call to align on property, square footage, use cases, and deliverables.",
   },
   {
     number: "02",
@@ -190,7 +190,7 @@ export default function CommercialPage() {
               </h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-fg-secondary">
                 Interior and exterior photography in one visit, delivered
-                in 48 hours. A free 30-minute call sizes the shoot to your
+                in 48 hours. A free 20 minute call sizes the shoot to your
                 property and produces the exact quote.
               </p>
             </div>
@@ -200,7 +200,7 @@ export default function CommercialPage() {
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center justify-center rounded bg-crimson px-8 py-4 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)] md:justify-self-end"
             >
-              Book a free 30-min call
+              Book a free call
             </a>
           </div>
         </div>
@@ -218,16 +218,17 @@ export default function CommercialPage() {
           </h2>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-fg-secondary">
             Fixed-price, one-time packages for a property you are listing or
-            selling. Request a quote by email and we confirm scope and date.
+            selling. Commercial work is quoted on a short call.
           </p>
 
+          <p className="mt-6"><a className="inline-flex min-h-[44px] items-center underline" href="/book/self-storage">Self storage facility? Book a set package</a></p>
           <div className="mt-16 grid gap-6 md:grid-cols-2">
             {commercialPackages.map((pkg) => (
               <PackageCard
                 key={pkg.name}
                 pkg={pkg}
                 ctaHref={QUOTE_EMAIL}
-                ctaLabel="Request a quote by email"
+                ctaLabel="Book a 20 minute commercial call"
               />
             ))}
           </div>
@@ -261,7 +262,7 @@ export default function CommercialPage() {
                 pkg={pkg}
                 interest="commercial"
                 ctaHref={QUOTE_EMAIL}
-                ctaLabel={pkg.ctaMode === "call" ? undefined : "Request a quote by email"}
+                ctaLabel="Book a 20 minute commercial call"
               />
             ))}
           </div>
@@ -371,7 +372,7 @@ export default function CommercialPage() {
               href={QUOTE_EMAIL}
               className="inline-flex items-center justify-center rounded bg-crimson px-8 py-3.5 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)]"
             >
-              Request a Quote
+              Book a 20 minute commercial call
             </a>
             <a
               href="tel:+15015022925"

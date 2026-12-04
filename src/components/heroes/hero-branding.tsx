@@ -13,7 +13,7 @@ const chips = [
 // The free consultation calendar, the same one the nav and the ConsultCTA use.
 // /book is the listing media order form and is the wrong door for a session.
 const CONSULT_URL =
-  "https://api.leadconnectorhq.com/widget/booking/FYjHtkIcX1ebCSfCxQVc?interest=branding";
+  "/call/consult?interest=branding";
 
 export function HeroBranding() {
   return (

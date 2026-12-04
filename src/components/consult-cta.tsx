@@ -31,7 +31,8 @@ export function ConsultCTA({
   subhead,
   service = "consult",
 }: ConsultCTAProps) {
-  const cal = CALENDARS[service];
+  const specific = service === "consult" && ["commercial", "builders", "multi-family", "fsbo"].includes(interest);
+  const cal = specific ? { minutes: 20, label: "Book a free call" } : CALENDARS[service];
   const url = calendarUrlFor(service, interest);
 
   return (
@@ -45,7 +46,7 @@ export function ConsultCTA({
             <div className="inline-flex items-center gap-3">
               <span aria-hidden="true" className="h-px w-8 bg-amber-300" />
               <span className="text-[10px] font-medium uppercase tracking-[0.25em] text-amber-200/90">
-                {service === "consult"
+                {service === "consult" && !specific
                   ? "Free 30-min consult"
                   : `Free ${cal.minutes}-min call`}
               </span>
@@ -55,7 +56,7 @@ export function ConsultCTA({
             </h2>
             <p className="mt-4 text-base leading-relaxed text-fg-strong">
               {subhead ??
-                "Book a free 30 minute call with our team. We'll walk through what you're trying to do, what it costs, and which package actually fits. No pressure, no pitch deck."}
+                `Book a free ${cal.minutes} minute call with our team. We'll walk through what you're trying to do, what it costs, and which package actually fits. No pressure, no pitch deck.`}
             </p>
             <ul className="mt-6 grid gap-2 text-sm text-fg-secondary sm:grid-cols-2">
               <li className="flex items-start gap-2">
@@ -93,7 +94,7 @@ export function ConsultCTA({
               Or compare all services &rarr;
             </Link>
             <p className="text-xs text-fg-secondary md:text-right">
-              {`${cal.minutes} minutes on Google Meet, or call (501) 502-2925 if you'd rather talk`}
+              {`${cal.minutes} minutes${specific ? " by phone" : " on Google Meet"}, or call (501) 502-2925 if you'd rather talk`}
             </p>
           </div>
         </div>

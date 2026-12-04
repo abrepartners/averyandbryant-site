@@ -64,7 +64,7 @@ const verticals: {
     range: "From $299",
     rangeBasis: "per shoot",
     description:
-      "Professional photos, aerial drone, cinematic video, virtual tours, floor plans, and social reels. 48-hour delivery.",
+      "Professional photos, aerial drone, cinematic video, virtual tours, floor plans, and social reels. 24-hour photo delivery.",
     packages: rows(realEstatePricing.packages),
     samples: "/gallery/real-estate",
   },
@@ -152,7 +152,7 @@ const addOns = [
   { name: "3D Virtual Tour", note: "add-on" },
   { name: "2D Floor Plan", note: "add-on" },
   { name: "3D Floor Plan", note: "rendered" },
-  { name: "Virtual Staging", note: "per room" },
+  { name: "Virtual Staging", note: "$49 for up to 4 rooms, plus $15 per extra room" },
   { name: "Real Twilight Shoot", note: "golden hour" },
   { name: "Virtual Twilight", note: "day-to-dusk AI" },
   { name: "Boundary Overlays", note: "land listings" },
@@ -173,6 +173,7 @@ export default function PricingPage() {
             Every vertical.{" "}
             <span className="text-fg-secondary">Every package.</span>
           </h1>
+          <p className="mt-6 text-sm text-fg-secondary">A 50% deposit is taken when you book. Sales tax is added at checkout.</p>
           <p className="mt-6 text-[15px] text-fg-secondary max-w-xl leading-relaxed">
             Select your property type below to see full package details. Listing
             packages book online; commercial, multi-family one-offs and every

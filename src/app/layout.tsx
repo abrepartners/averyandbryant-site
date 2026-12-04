@@ -85,7 +85,7 @@ export default function RootLayout({
               telephone: "(501) 502-2925",
               address: {
                 "@type": "PostalAddress",
-                streetAddress: "12521 Kanis Rd",
+                streetAddress: "12521 Kanis Road",
                 addressLocality: "Little Rock",
                 addressRegion: "AR",
                 postalCode: "72211",
@@ -160,7 +160,7 @@ export default function RootLayout({
         <ScrollToTop />
         <QuotePopup />
         <Footer />
-        {/* GHL visitor tracking — ties site behavior back to contacts in GHL */}
+        {/* GHL visitor tracking, ties site behavior back to contacts in GHL */}
         <Script
           id="ghl-tracking"
           src="https://link.averyandbryant.com/js/external-tracking.js"

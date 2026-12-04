@@ -4,6 +4,7 @@ import { GALLERY_VERTICALS } from "@/lib/gallery";
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://www.averyandbryant.com";
   return [
+    ...["/book/self-storage"].map((path) => ({ url: `${baseUrl}${path}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     {
       url: baseUrl,
       lastModified: new Date(),

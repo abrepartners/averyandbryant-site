@@ -5,7 +5,7 @@ import { Instagram, Facebook, Youtube, MapPin, Phone } from "lucide-react";
 const locations = [
   {
     city: "Little Rock, Central Arkansas",
-    address: "12521 Kanis Rd, Little Rock, AR 72211",
+    address: "12521 Kanis Road, Little Rock, AR 72211",
     phone: "(501) 502-2925",
     phoneHref: "tel:+15015022925",
   },

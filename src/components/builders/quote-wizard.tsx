@@ -436,7 +436,7 @@ export function QuoteWizard({ consultHref }: { consultHref: string }) {
           {status === "sent" ? (
             <div className="mt-6 rounded border border-crimson/30 bg-crimson/5 p-5">
               <p className="text-sm font-medium text-fg">
-                Got it. We have what you picked and will reply with a plan.
+                Got it. We have what you picked and will reply with a plan within one business day.
               </p>
               <a
                 href={consultHref}

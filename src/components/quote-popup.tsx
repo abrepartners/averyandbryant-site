@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { PackageSelector } from "@/components/package-selector";
@@ -37,7 +38,7 @@ export function QuotePopup() {
     try {
       if (sessionStorage.getItem(STORAGE_KEY)) return;
     } catch {
-      // storage unavailable — fail open, still show the teaser
+      // storage unavailable, fail open, still show the teaser
     }
     const t = setTimeout(() => setTeaser(true), DELAY_MS);
     return () => clearTimeout(t);
@@ -117,7 +118,7 @@ export function QuotePopup() {
                   Quick quote
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-light tracking-tight text-fg">
-                  Three questions. Your number.
+                  Find the right next step.
                 </h2>
               </div>
               <button
@@ -129,7 +130,7 @@ export function QuotePopup() {
                 &#10005;
               </button>
             </div>
-            <PackageSelector leadCapture />
+            {pathname === "/commercial" ? <div><p>Commercial work is quoted on a short call.</p><Link href="/call/commercial" className="mt-6 inline-flex min-h-[44px] items-center rounded bg-crimson px-6 py-3 text-white">Book a 20 minute commercial call</Link></div> : <PackageSelector leadCapture />}
           </div>
         </div>
       )}

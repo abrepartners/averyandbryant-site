@@ -328,3 +328,13 @@ body:has([data-page="builders"]) button[aria-label="Scroll to top"] {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media (max-width: 767px) {
+  a, button, summary, input:not([type="hidden"]), select, textarea,
+  label:has(input[type="radio"]) {
+    min-height: 44px;
+  }
+  a { display: inline-flex; align-items: center; }
+  a.group.block { display: block; }
+  footer a { min-height: 44px; }
+}

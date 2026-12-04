@@ -51,7 +51,7 @@ export function QuoteLeadForm({ quote }: { quote: QuoteSummary }) {
     return (
       <div className="mt-8 rounded-lg border border-crimson/30 bg-crimson/5 p-6">
         <p className="text-sm font-medium text-fg">
-          Got it. We&apos;ll reach out shortly with your quote and next steps.
+          Got it. We&apos;ll reach out shortly to discuss your request and next steps.
         </p>
       </div>
     );
@@ -63,10 +63,10 @@ export function QuoteLeadForm({ quote }: { quote: QuoteSummary }) {
   return (
     <form onSubmit={submit} className="mt-8 border-t border-white/10 pt-6">
       <p className="text-[10px] uppercase tracking-[0.3em] text-crimson-text">
-        Want this quote sent to you?
+        Want us to follow up?
       </p>
       <p className="mt-2 text-sm text-fg-strong">
-        Drop your info and we&apos;ll follow up — no pressure, no spam.
+        Drop your info and we&apos;ll follow up, no pressure, no spam.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <input
@@ -94,7 +94,7 @@ export function QuoteLeadForm({ quote }: { quote: QuoteSummary }) {
           aria-label="Phone"
           className={inputBase}
         />
-        {/* honeypot — hidden from real users */}
+        {/* honeypot, hidden from real users */}
         <input
           type="text"
           value={company}
@@ -108,7 +108,7 @@ export function QuoteLeadForm({ quote }: { quote: QuoteSummary }) {
       </div>
       {status === "error" && (
         <p className="mt-3 text-xs text-crimson">
-          Something went wrong — try again or text us at the number in the
+          Something went wrong, try again or text us at the number in the
           footer.
         </p>
       )}
@@ -117,7 +117,7 @@ export function QuoteLeadForm({ quote }: { quote: QuoteSummary }) {
         disabled={status === "sending" || (!email && !phone)}
         className="mt-4 inline-flex items-center justify-center rounded bg-crimson px-6 py-3 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark disabled:cursor-not-allowed disabled:opacity-40"
       >
-        {status === "sending" ? "Sending…" : "Send My Quote"}
+        {status === "sending" ? "Sending…" : "Request my quote"}
       </button>
     </form>
   );

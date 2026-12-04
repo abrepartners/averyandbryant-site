@@ -6,6 +6,7 @@ import {
   type AnchorHTMLAttributes,
   type ReactNode,
 } from "react";
+import { bookingPath } from "@/lib/booking-paths";
 import { enrichHref } from "@/lib/utm";
 import type { Vertical } from "@/lib/order-forms";
 
@@ -29,7 +30,7 @@ export function OrderLink({
   params,
   ...rest
 }: OrderLinkProps) {
-  const baseHref = `/order/${vertical}`;
+  const baseHref = bookingPath(vertical);
   const extraQuery = params
     ? Object.entries(params)
         .map(([k, v]) => `&${encodeURIComponent(k)}=${encodeURIComponent(v)}`)

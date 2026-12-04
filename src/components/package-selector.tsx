@@ -1,5 +1,6 @@
 "use client";
 
+import { bookingPath } from "@/lib/booking-paths";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -11,7 +12,7 @@ import {
   type VerticalPricing,
   type Package,
 } from "@/lib/pricing";
-import { orderFormUrl, type Vertical } from "@/lib/order-forms";
+import { type Vertical } from "@/lib/order-forms";
 import {
   CALENDARS,
   STUDIO_BOOKING_URL,
@@ -564,7 +565,7 @@ function Result({
   }
 
   const pkg = pickPackage(type.pricing, goal ?? "fast", scope ?? "single");
-  const orderHref = orderFormUrl(type.route.vertical);
+  const orderHref = bookingPath(type.route.vertical);
 
   return (
     <div className="rounded-lg border border-crimson/30 bg-[rgba(17,17,17,0.6)] p-8 md:p-10">
