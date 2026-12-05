@@ -21,7 +21,7 @@ type ConsultCTAProps = {
   subhead?: string;
   /**
    * Which calendar opens. Default is the Free Consultation; branding pages
-   * pass "branding" for the Agent Branding Discovery calendar.
+   * pass "branding" for the Brand Strategy Call calendar.
    */
   service?: CalendarService;
 };

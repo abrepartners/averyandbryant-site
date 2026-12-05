@@ -10,7 +10,7 @@ import { CALENDARS, calendarUrlFor } from "@/lib/consult";
 // Every CTA on this page opens the same free consultation calendar used by the
 // nav and the ConsultCTA block. /book is the listing media order form and is
 // the wrong door for a headshot, a brand session or a content day.
-// Branding conversations open the Agent Branding Discovery calendar (30 min);
+// Branding conversations open the Brand Strategy Call calendar (30 min);
 // the $95 Headshot Session books itself on the Headshot Session calendar.
 const CONSULT_URL = calendarUrlFor("branding");
 const HEADSHOT_URL = calendarUrlFor("headshot");

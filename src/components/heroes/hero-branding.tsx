@@ -10,10 +10,10 @@ const chips = [
   "Everything else, on a call",
 ];
 
-// The free consultation calendar, the same one the nav and the ConsultCTA use.
+// The Brand Strategy Call calendar, reached through the /call/branding redirect.
 // /book is the listing media order form and is the wrong door for a session.
 const CONSULT_URL =
-  "/call/consult?interest=branding";
+  "/call/branding?interest=branding";
 
 export function HeroBranding() {
   return (
