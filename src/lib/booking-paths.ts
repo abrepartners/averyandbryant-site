@@ -35,10 +35,10 @@ export const CALENDARS: Record<
     label: "Book a free call",
   },
   branding: {
-    id: "tNt0kfl0lxd9Ijm1hecR",
-    name: "Agent Branding Discovery",
+    id: "EKH4HxgbERedxeFNlime",
+    name: "Brand Strategy Call",
     minutes: 30,
-    label: "Book a branding discovery call",
+    label: "Book a brand strategy call",
   },
   headshot: {
     id: "aVdEBx1EGu91cOjXFgfb",
