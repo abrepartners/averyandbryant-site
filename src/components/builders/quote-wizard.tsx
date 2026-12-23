@@ -15,6 +15,7 @@ import {
   type ServiceId,
   type SiteId,
 } from "./quote-data";
+import { track } from "@/lib/track";
 
 /**
  * Get a quote: one question at a time, then a list-price range and two ways
@@ -148,6 +149,14 @@ export function QuoteWizard({ consultHref }: { consultHref: string }) {
           },
         }),
       });
+      if (res.ok) {
+        // A quote request is a lead. Only the picks are sent, never who.
+        track(
+          "generate_lead",
+          { lead_source: "builders_quote", lead_goal: purposeLabel || undefined },
+          { standard: "Lead" },
+        );
+      }
       setStatus(res.ok ? "sent" : "error");
     } catch {
       setStatus("error");

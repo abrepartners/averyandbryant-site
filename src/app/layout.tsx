@@ -8,6 +8,7 @@ import { QuotePopup } from "@/components/quote-popup";
 import { Footer } from "@/components/footer";
 import { Analytics, AnalyticsNoScript } from "@/components/analytics";
 import { UtmCapture } from "@/components/utm-capture";
+import { CtaTracker } from "@/components/cta-tracker";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -154,6 +155,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-background text-foreground antialiased">
         <AnalyticsNoScript />
         <Analytics />
+        <CtaTracker />
         <UtmCapture />
         <Nav />
         <main>{children}</main>
