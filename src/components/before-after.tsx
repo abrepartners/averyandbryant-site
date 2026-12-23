@@ -12,6 +12,10 @@ export type BeforeAfterPair = {
   before: string;
   after: string;
   alt: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  beforeAlt?: string;
+  afterAlt?: string;
 };
 
 export function BeforeAfter({
@@ -25,7 +29,13 @@ export function BeforeAfter({
   const [pos, setPos] = useState(50);
   const frameRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+  // A finger that lands on the photo while scrolling the page must not move the
+  // handle. Touch only takes over once it travels sideways; a plain tap still
+  // jumps the handle on release.
+  const touchStart = useRef<{ x: number; y: number; engaged: boolean } | null>(null);
   const pair = pairs[active];
+  const beforeLabel = pair.beforeLabel ?? "Before";
+  const afterLabel = pair.afterLabel ?? "After";
 
   const moveTo = useCallback((clientX: number) => {
     const rect = frameRef.current?.getBoundingClientRect();
@@ -42,15 +52,38 @@ export function BeforeAfter({
         onPointerDown={(e) => {
           dragging.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
+          if (e.pointerType === "touch") {
+            touchStart.current = { x: e.clientX, y: e.clientY, engaged: false };
+            return;
+          }
+          touchStart.current = null;
           moveTo(e.clientX);
         }}
-        onPointerMove={(e) => dragging.current && moveTo(e.clientX)}
-        onPointerUp={() => (dragging.current = false)}
-        onPointerCancel={() => (dragging.current = false)}
+        onPointerMove={(e) => {
+          if (!dragging.current) return;
+          const t = touchStart.current;
+          if (t && !t.engaged) {
+            const dx = Math.abs(e.clientX - t.x);
+            const dy = Math.abs(e.clientY - t.y);
+            if (dx < 6 || dx <= dy) return;
+            t.engaged = true;
+          }
+          moveTo(e.clientX);
+        }}
+        onPointerUp={(e) => {
+          const t = touchStart.current;
+          if (dragging.current && t && !t.engaged) moveTo(e.clientX);
+          dragging.current = false;
+          touchStart.current = null;
+        }}
+        onPointerCancel={() => {
+          dragging.current = false;
+          touchStart.current = null;
+        }}
       >
         <Image
           src={pair.before}
-          alt={`${pair.alt}, before`}
+          alt={pair.beforeAlt ?? `${pair.alt}, before`}
           fill
           sizes={sizes}
           className="pointer-events-none object-cover"
@@ -61,7 +94,7 @@ export function BeforeAfter({
         >
           <Image
             src={pair.after}
-            alt={`${pair.alt}, after`}
+            alt={pair.afterAlt ?? `${pair.alt}, after`}
             fill
             sizes={sizes}
             className="pointer-events-none object-cover"
@@ -69,24 +102,40 @@ export function BeforeAfter({
         </div>
 
         <span className="pointer-events-none absolute left-3 top-3 bg-black/50 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-fg-strong">
-          Before
+          {beforeLabel}
         </span>
         <span className="pointer-events-none absolute right-3 top-3 bg-black/50 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-fg-strong">
-          After
+          {afterLabel}
         </span>
 
         <div
           role="slider"
           tabIndex={0}
-          aria-label={`${pair.label}: drag to compare before and after`}
+          aria-label={`${pair.label}: drag to compare ${beforeLabel.toLowerCase()} and ${afterLabel.toLowerCase()}`}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(pos)}
+          aria-valuetext={`${Math.round(pos)} percent ${beforeLabel.toLowerCase()}, ${100 - Math.round(pos)} percent ${afterLabel.toLowerCase()}`}
           onKeyDown={(e) => {
-            if (e.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
-            if (e.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));
+            switch (e.key) {
+              case "ArrowLeft":
+                setPos((p) => Math.max(0, p - 5));
+                break;
+              case "ArrowRight":
+                setPos((p) => Math.min(100, p + 5));
+                break;
+              case "Home":
+                setPos(0);
+                break;
+              case "End":
+                setPos(100);
+                break;
+              default:
+                return;
+            }
+            e.preventDefault();
           }}
-          className="absolute inset-y-0 -ml-5 flex w-10 cursor-ew-resize items-center justify-center focus-visible:outline-none [&:focus-visible>span]:ring-2 [&:focus-visible>span]:ring-white"
+          className="absolute inset-y-0 -ml-[22px] flex w-[44px] cursor-ew-resize items-center justify-center focus-visible:outline-none [&:focus-visible>span]:ring-2 [&:focus-visible>span]:ring-white"
           style={{ left: `${pos}%` }}
         >
           <span aria-hidden="true" className="absolute inset-y-0 left-1/2 w-px bg-white/80" />
