@@ -7,6 +7,7 @@ import { AddOnsGrid } from "@/components/pricing/add-ons-grid";
 import { GuaranteeBadge } from "@/components/pricing/guarantee-badge";
 import { lotLandPricing } from "@/lib/pricing";
 import { PortfolioVideos } from "@/components/portfolio-videos";
+import { BeforeAfter } from "@/components/before-after";
 
 export const metadata = {
   alternates: { canonical: "/lot-land" },
@@ -100,8 +101,49 @@ export default function LotLandPage() {
       {/* ── DELIVERED FILMS AND REELS ── */}
       <PortfolioVideos vertical="lot-land" />
 
+      <section className="border-t border-white/5 py-24 md:py-32">
+        <div className="mx-auto max-w-[1280px] px-6 md:px-12">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-crimson-text">
+            Lot lines
+          </p>
+          <h2 className="mt-4 font-display text-[clamp(28px,5vw,48px)] font-light tracking-tight text-fg">
+            Same ground.{" "}
+            <span className="text-fg-secondary">Every lot on it.</span>
+          </h2>
+          <div className="mt-12">
+            <BeforeAfter
+              pairs={[
+                {
+                  label: "Lot lines",
+                  before: "/images/lot-land/cabot-subdivision-aerial.jpg",
+                  after: "/images/lot-land/cabot-subdivision-lot-lines.jpg",
+                  alt: "Subdivision in Cabot, Arkansas",
+                  beforeLabel: "Aerial",
+                  afterLabel: "Lot lines",
+                  beforeAlt:
+                    "Top down drone photo of a subdivision under construction around a pond in Cabot, Arkansas",
+                  afterAlt:
+                    "The same Cabot, Arkansas subdivision with white lot lines drawn over the drone photo",
+                },
+              ]}
+              sizes="(min-width: 1280px) 1184px, 100vw"
+            />
+          </div>
+          <p className="mt-6 max-w-2xl text-sm leading-relaxed text-fg-secondary">
+            One subdivision in Cabot, before and after we drew the lots. Drag the
+            line. Overlays are illustrative marketing media, not a survey.
+          </p>
+          <a
+            href="#packages"
+            className="mt-4 flex min-h-[44px] w-fit items-center text-sm text-fg underline decoration-white/30 underline-offset-[6px] transition-colors hover:decoration-crimson"
+          >
+            Included in the Land Marketing System
+          </a>
+        </div>
+      </section>
+
       {/* ── PACKAGES ── */}
-      <section className="py-24 md:py-32">
+      <section id="packages" className="scroll-mt-24 py-24 md:py-32">
         <div className="mx-auto max-w-[1280px] px-6 md:px-12">
           <p className="text-[10px] uppercase tracking-[0.3em] text-crimson-text">
             Packages
