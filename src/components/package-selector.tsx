@@ -616,7 +616,7 @@ function Result({
           href={orderHref}
           className="inline-flex min-h-[44px] items-center justify-center rounded bg-crimson px-8 py-4 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark"
         >
-          {opensCall ? "Book a free call" : "Start your order"} &rarr;
+          {opensCall ? "Book a free call" : "Start your order"}{" "}&rarr;
         </a>
         <Link
           href={type.verticalPage}
