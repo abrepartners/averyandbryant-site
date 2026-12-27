@@ -74,7 +74,7 @@ export default async function OrderPage({
   if (!(vertical in ORDER_FORMS)) notFound();
   const selected = await searchParams;
   const v = vertical as Vertical;
-  if (v === "multi-family" || v === "builders") redirect(bookingPath(v));
+  if (v === "multi-family") redirect(bookingPath(v));
   const meta = VERTICAL_META[v];
 
   return (
