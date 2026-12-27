@@ -15,6 +15,7 @@ type OrderLinkProps = Omit<
   "href" | "children"
 > & {
   vertical: Vertical;
+  href?: string;
   children: ReactNode;
   /**
    * Extra query params carried into the order page, e.g. the package the
@@ -26,11 +27,12 @@ type OrderLinkProps = Omit<
 
 export function OrderLink({
   vertical,
+  href: hrefOverride,
   children,
   params,
   ...rest
 }: OrderLinkProps) {
-  const baseHref = bookingPath(vertical);
+  const baseHref = hrefOverride ?? bookingPath(vertical);
   const extraQuery = params
     ? Object.entries(params)
         .map(([k, v]) => `&${encodeURIComponent(k)}=${encodeURIComponent(v)}`)

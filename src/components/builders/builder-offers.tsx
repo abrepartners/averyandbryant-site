@@ -142,10 +142,9 @@ function MarketYourBuild() {
       </div>
 
       <div className="mt-auto pt-6">
-        {/* A shoot is an order: same order page and Aryeo builders form as
-            the fixed package cards. The call calendar is for calls. */}
         <OrderLink
           vertical="builders"
+          href="/order/builders"
           params={{ package: "Market Your Build" }}
           className="inline-flex min-h-[48px] w-full items-center justify-center rounded bg-crimson px-6 text-[11px] font-medium uppercase tracking-[0.2em] text-white transition-all duration-300 hover:bg-crimson-dark hover:shadow-[0_8px_32px_rgba(196,18,48,0.25)]"
         >

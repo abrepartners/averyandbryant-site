@@ -579,7 +579,9 @@ function Result({
   }
 
   const pkg = pickPackage(type.pricing, goal ?? "fast", scope ?? "single");
-  const orderHref = bookingPath(type.route.vertical);
+  const bookingHref = bookingPath(type.route.vertical);
+  const orderHref = `${bookingHref}${bookingHref.includes("?") ? "&" : "?"}package=${encodeURIComponent(pkg.name)}`;
+  const opensCall = bookingHref.startsWith("/call/");
 
   return (
     <div className="rounded-lg border border-crimson/30 bg-[rgba(17,17,17,0.6)] p-8 md:p-10">
@@ -614,7 +616,7 @@ function Result({
           href={orderHref}
           className="inline-flex min-h-[44px] items-center justify-center rounded bg-crimson px-8 py-4 text-[11px] uppercase tracking-[0.2em] text-white transition-all hover:bg-crimson-dark"
         >
-          Start your order &rarr;
+          {opensCall ? "Book a free call" : "Start your order"} &rarr;
         </a>
         <Link
           href={type.verticalPage}

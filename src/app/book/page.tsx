@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DEPOSIT_COPY, SELF_STORAGE_FORM_URL, ZILLOW_SHOWCASE_FORM_URL } from "@/lib/booking-paths";
+import { DEPOSIT_COPY, SELF_STORAGE_FORM_URL, ZILLOW_SHOWCASE_FORM_URL, callPath } from "@/lib/booking-paths";
 export const metadata = {
   title: "Choose Your Booking | Avery & Bryant",
   description: "Choose listing media, commercial, multifamily, builder, for sale by owner or Zillow media in Central Arkansas.",
@@ -24,8 +24,10 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
     {chosen ? <div className="mt-10 space-y-6 rounded border border-white/10 p-6">
       <h2 className="text-xl text-fg">{chosen.name}</h2><p>{chosen.help}</p>
       {query.package ? <p>You picked {query.package}{query.price ? `, ${query.price}` : ""}. Choose it on the next screen.</p> : null}
-      {chosen.id === "zillow" && !ZILLOW_SHOWCASE_FORM_URL ? <p>The dedicated Showcase form is being prepared. Confirm Showcase availability with us before ordering on the current listing form.</p> : null}
-      <Link className="inline-flex min-h-[44px] items-center rounded bg-crimson px-6 py-3 text-white" href={chosen.href + (chosen.id === "home" && query.package ? `?package=${encodeURIComponent(query.package)}&price=${encodeURIComponent(query.price ?? "")}` : "")}>Yes, continue</Link>
+      {chosen.id === "zillow" && !ZILLOW_SHOWCASE_FORM_URL ? <>
+        <p>Zillow Showcase is booked with a quick call today. We confirm Showcase availability for your listing, then place the order for you.</p>
+        <Link className="inline-flex min-h-[44px] items-center rounded bg-crimson px-6 py-3 text-white" href={callPath("consult")}>Book a free call</Link>
+      </> : <Link className="inline-flex min-h-[44px] items-center rounded bg-crimson px-6 py-3 text-white" href={chosen.href + (chosen.id === "home" && query.package ? `?package=${encodeURIComponent(query.package)}&price=${encodeURIComponent(query.price ?? "")}` : "")}>Yes, continue</Link>}
       <p><Link className="inline-flex min-h-[44px] items-center underline" href="/call/consult">Outside Central Arkansas? Ask us first</Link></p>
       <Link className="inline-flex min-h-[44px] items-center underline" href="/book">Choose another service</Link>
     </div> : <div className="mt-10 divide-y divide-white/10">{choices.map((choice) => <div key={choice.id} className="py-5">
