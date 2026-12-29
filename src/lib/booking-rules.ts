@@ -1,6 +1,7 @@
 import { tierFor, type ServiceOption, type SingleService, type SizeTier } from "./size-tiers";
 
 export const PACKAGE_NAMES = ["Listing Launch Kit", "Listing Domination System", "Market Takeover Blueprint"] as const;
+export const HEARD_OPTIONS = ["Booked before", "Realtor", "Google", "Instagram", "Facebook", "TikTok", "YouTube", "Other"] as const;
 const [LAUNCH, DOMINATION, TAKEOVER] = PACKAGE_NAMES;
 export type BookingPackage = { name: string; tiers: SizeTier[]; inclusions?: string[] };
 export type AddonKey = "video" | "twilight" | "staging" | "rush";
@@ -30,8 +31,13 @@ export type BookingAnswers = BookingSelection & {
   mode: "packages" | "singles";
   addressText: string;
   access: "" | "Lockbox" | "Door code" | "Someone meets us";
+  accessDetail: string;
+  gateCode: string;
   flexible: "" | "Yes" | "No";
   note: string;
+  music: string;
+  heard: "" | typeof HEARD_OPTIONS[number];
+  referral: string;
   fullName: string;
   email: string;
   phone: string;
@@ -42,14 +48,15 @@ export type BookingAnswers = BookingSelection & {
 export function blankBooking(packageName = ""): BookingAnswers {
   return { step: 1, mode: "packages", sqft: 2000, packageName, picks: [], video: false,
     twilight: false, rush: false, rooms: 0, occupancy: "", addressText: "", access: "",
-    flexible: "", note: "", fullName: "", email: "", phone: "", addressChecked: false };
+    accessDetail: "", gateCode: "", flexible: "", note: "", music: "", heard: "", referral: "",
+    fullName: "", email: "", phone: "", addressChecked: false };
 }
 
 /** Accept answers only. Variant IDs and prices never come from the client. */
 export function readBooking(value: unknown): BookingAnswers | null {
   if (!value || typeof value !== "object") return null;
   const v = value as Record<string, unknown>;
-  const fields = ["packageName", "addressText", "access", "occupancy", "flexible", "note", "fullName", "email", "phone"] as const;
+  const fields = ["packageName", "addressText", "access", "accessDetail", "gateCode", "occupancy", "flexible", "note", "music", "heard", "referral", "fullName", "email", "phone"] as const;
   if (fields.some((key) => typeof v[key] !== "string")) return null;
   if (typeof v.sqft !== "number" || !Number.isFinite(v.sqft) ||
       typeof v.rooms !== "number" || !Number.isInteger(v.rooms) || v.rooms < 0 || v.rooms > 4 ||
@@ -57,6 +64,7 @@ export function readBooking(value: unknown): BookingAnswers | null {
       !Array.isArray(v.picks) || v.picks.length > 20 ||
       v.picks.some((p) => !p || typeof p.key !== "string" || typeof p.option !== "string") ||
       !["", "Lockbox", "Door code", "Someone meets us"].includes(v.access as string) ||
+      !["", ...HEARD_OPTIONS].includes(v.heard as string) ||
       !["", "Empty", "Lived in"].includes(v.occupancy as string) ||
       !["", "Yes", "No"].includes(v.flexible as string)) return null;
   return {
@@ -65,12 +73,46 @@ export function readBooking(value: unknown): BookingAnswers | null {
     packageName: (v.packageName as string).slice(0, 100),
     picks: v.picks.map((p) => ({ key: p.key.slice(0, 100), option: p.option.slice(0, 150) })),
     occupancy: v.occupancy as BookingAnswers["occupancy"], access: v.access as BookingAnswers["access"],
+    accessDetail: (v.accessDetail as string).slice(0, 80), gateCode: (v.gateCode as string).slice(0, 40),
     flexible: v.flexible as BookingAnswers["flexible"], addressText: (v.addressText as string).trim().slice(0, 200),
+    music: (v.music as string).slice(0, 150), heard: v.heard as BookingAnswers["heard"], referral: (v.referral as string).slice(0, 100),
     note: (v.note as string).slice(0, 300), fullName: (v.fullName as string).trim().slice(0, 150),
     email: (v.email as string).trim().slice(0, 254), phone: (v.phone as string).trim().slice(0, 40),
     step: v.step === 2 || v.step === 3 ? v.step : 1,
     mode: v.mode === "singles" ? "singles" : "packages",
   };
+}
+
+export function hasVideo(answers: BookingSelection): boolean {
+  return answers.packageName === TAKEOVER || answers.video || answers.picks.some((pick) => pick.key === "video");
+}
+
+export function noteLines(answers: BookingAnswers, { codes }: { codes: boolean }): string[] {
+  const oneLine = (value: string) => value.replace(/\s+/g, " ").trim();
+  const detail = oneLine(answers.accessDetail);
+  const gate = oneLine(answers.gateCode);
+  const note = oneLine(answers.note);
+  const music = oneLine(answers.music);
+  const referral = answers.heard === "Realtor" || answers.heard === "Other" ? oneLine(answers.referral) : "";
+  let access: string = answers.access;
+  if (codes) {
+    if (answers.access === "Lockbox") access = `Lockbox, code ${detail || "to come"}`;
+    else if (answers.access === "Door code") access = `Door code ${detail || "to come"}`;
+    else if (detail) access = `Someone meets us: ${detail}`;
+  } else if (detail && (answers.access === "Lockbox" || answers.access === "Door code")) {
+    access += ", code on the Aryeo order";
+  }
+  return [
+    "Booking form answers:",
+    `Vacant or occupied: ${answers.occupancy === "Empty" ? "Vacant" : "Occupied"}`,
+    `How we get in: ${access}`,
+    `Gated community code: ${gate ? codes ? gate : "On the Aryeo order" : "None given"}`,
+    `Square footage: ${answers.sqft.toLocaleString("en-US")}`,
+    ...(note ? [`What to capture or anything we should know: ${note}`] : []),
+    ...(hasVideo(answers) ? [`Video music: ${music || "No preference"}`] : []),
+    `How did you hear about us: ${answers.heard}${referral ? ` (${referral})` : ""}`,
+    `Scheduling flexible: ${answers.flexible}`,
+  ];
 }
 
 // A single table is used for every coverage decision. The long video and
@@ -196,10 +238,12 @@ export function answerErrors(state: BookingAnswers, step: 2 | 3): Record<string,
     if (!state.addressText.trim()) errors.addressText = "Add the address so we can find the home.";
     if (!state.access) errors.access = "Pick one. You can change it later.";
     if (!state.occupancy) errors.occupancy = "Pick one so we know what to expect.";
+    if (!state.flexible) errors.flexible = "Pick one.";
   } else {
     if (!state.fullName.trim()) errors.fullName = "Add your name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim())) errors.email = "Add an email we can confirm to.";
     if (!/^\d{10}$/.test(phoneDigits(state.phone))) errors.phone = "Add a 10-digit phone number.";
+    if (!state.heard) errors.heard = "Pick one.";
   }
   return errors;
 }

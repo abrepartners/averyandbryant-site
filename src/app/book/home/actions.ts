@@ -6,7 +6,7 @@ import { AryeoApiError, createOrderFormSession, shouldPrefill, type CustomerInpu
 import { geocode } from "@/lib/geocode";
 import { travelEstimate } from "@/lib/travel";
 import { bookingPrices, getLiveProducts } from "@/lib/live-prices";
-import { answerErrors, orderLines, phoneDigits, readBooking, resolveOrderItems, type BookingAnswers, type BookingPrices } from "@/lib/booking-rules";
+import { answerErrors, noteLines, orderLines, phoneDigits, readBooking, resolveOrderItems, type BookingAnswers, type BookingPrices } from "@/lib/booking-rules";
 import { bookingHandoff } from "@/lib/booking-handoff";
 import { upsertContact, addTags, addContactNote } from "@/lib/ghl";
 
@@ -48,16 +48,15 @@ async function legacyContactBooking(formData: FormData): Promise<HomeBookingStat
   redirect(url);
 }
 
-// One block for the team: on the Aryeo order's internal notes, and on the CRM
-// contact as a backup. No door codes: the form never asks for one.
-function intakeNote(answers: BookingAnswers): string {
+function orderNote(answers: BookingAnswers): string {
+  return noteLines(answers, { codes: true }).join("\n");
+}
+
+function crmNote(answers: BookingAnswers, prices: BookingPrices, address: string): string {
   return [
-    "From the booking form on averyandbryant.com",
-    `Home size: ${answers.sqft.toLocaleString("en-US")} sq ft`,
-    `Access: ${answers.access}`,
-    `Home: ${answers.occupancy}`,
-    ...(answers.occupancy === "Empty" && answers.flexible ? [`Time can move: ${answers.flexible}`] : []),
-    ...(answers.note ? [`Client note: ${answers.note}`] : []),
+    ...noteLines(answers, { codes: false }),
+    `Picks: ${orderLines(answers, prices).map((line) => line.label).join(", ")}`,
+    `Address: ${address}`,
   ].join("\n");
 }
 
@@ -74,11 +73,7 @@ async function saveLead(answers: BookingAnswers, prices: BookingPrices, customer
         if (!id) throw new Error();
         await addTags(id, ["booking-started"]);
         if (expired) return;
-        await addContactNote(id, [
-          intakeNote(answers),
-          `Picks: ${orderLines(answers, prices).map((line) => line.label).join(", ")}`,
-          `Address: ${address}`,
-        ].join("\n"));
+        await addContactNote(id, crmNote(answers, prices, address));
       })(),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => { expired = true; reject(new Error()); }, 5000);
@@ -122,7 +117,7 @@ export async function startHomeBooking(_prev: HomeBookingState, formData: FormDa
   if (allowed && process.env.VERCEL_ENV === "production") await saveLead(answers, prices, customer, mapped.display);
   let finalUrl: string;
   try {
-    finalUrl = await bookingHandoff({ address: mapped.address, items, note: intakeNote(answers), ...(allowed ? { customer } : {}) });
+    finalUrl = await bookingHandoff({ address: mapped.address, items, note: orderNote(answers), ...(allowed ? { customer } : {}) });
   } catch {
     return { fallbackUrl: orderFormUrl("real-estate"), error: "We couldn't carry your picks over. You can still book on the full form and choose them there." };
   }

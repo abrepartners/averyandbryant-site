@@ -22,9 +22,11 @@ const FINAL_URL = `https://example.com/form?order_id=${ORDER_ID}`;
 const CUSTOMER = { first_name: "Sample", last_name: "Client Person", email: "sample@example.com", phone: "5015550100" };
 const ADDRESS = { street_number: "500", street_name: "Woodlane St", city: "Little Rock", state_or_province: "AR", postal_code: "72201", country: "US", latitude: 34.7465, longitude: -92.2896 };
 const ITEMS = [{ product_variant_id: "launch-small", quantity: 1 }, { product_variant_id: "staging", quantity: 3 }];
-const personal = ["Sample", "Client Person", "sample@example.com", "5015550100", "Woodlane", "Little Rock"];
+const LOCKBOX_CODE = "4821";
+const GATE_CODE = "7788";
+const personal = ["Sample", "Client Person", "sample@example.com", "5015550100", "Woodlane", "Little Rock", LOCKBOX_CODE, GATE_CODE];
 function logs(t) {
-  const spies = ["info", "warn", "error", "log"].map((method) => t.mock.method(console, method, () => {}));
+  const spies = ["info", "warn", "error", "log", "debug", "dir", "table", "trace"].map((method) => t.mock.method(console, method, () => {}));
   return () => {
     for (const spy of spies) for (const { arguments: args } of spy.mock.calls) for (const arg of args) {
       assert.ok(["number", "string"].includes(typeof arg));
@@ -135,6 +137,7 @@ const products = { data: [
 ] };
 function booking(patch = {}) {
   return { ...blankBooking(PACKAGE_NAMES[0]), addressText: "500 Woodlane St, Little Rock, AR 72201", access: "Lockbox", occupancy: "Empty", rooms: 3,
+    accessDetail: LOCKBOX_CODE, gateCode: GATE_CODE, flexible: "Yes", heard: "Google",
     fullName: "Sample Client Person", email: CUSTOMER.email, phone: CUSTOMER.phone, ...patch };
 }
 function form(answers = booking()) {
@@ -166,9 +169,27 @@ function fakeAction(t, { allowed = true, geo = census, failStage, failLead = fal
     }
     if (url.pathname === "/session") return failStage === "open" ? opened(SESSION_URL) : opened();
     if (url.pathname === "/v1/order-items") return Response.json({}, { status: failStage === "items" ? 422 : 201 });
+    if (url.pathname === `/v1/orders/${ORDER_ID}`) {
+      if (failStage === "noteRead") throw new Error(`${LOCKBOX_CODE} ${GATE_CODE}`);
+      return Response.json({ data: { internal_notes: "Office note." } });
+    }
+    if (url.pathname === `/v1/orders/${ORDER_ID}/notes`) {
+      if (failStage === "noteWrite") throw new Error(`${LOCKBOX_CODE} ${GATE_CODE}`);
+      return Response.json({ status: "success" });
+    }
     throw new Error("Unexpected fake endpoint");
   });
   return calls;
+}
+
+function checkCodeRequests(calls) {
+  for (const { url, init } of calls) {
+    for (const code of [LOCKBOX_CODE, GATE_CODE]) {
+      assert.ok(!url.href.includes(code), "Code leaked to a URL");
+      assert.ok(!JSON.stringify(init.headers ?? {}).includes(code), "Code leaked to a header");
+      if (url.pathname !== `/v1/orders/${ORDER_ID}/notes`) assert.ok(!String(init.body ?? "").includes(code), "Code leaked outside the Aryeo notes body");
+    }
+  }
 }
 
 for (const allowed of [true, false]) test(`new action keeps picks when contact gate is ${allowed}`, async (t) => {
@@ -181,6 +202,7 @@ for (const allowed of [true, false]) test(`new action keeps picks when contact g
   assert.deepEqual(session.address_data, ADDRESS);
   assert.deepEqual(calls.filter((call) => call.url.pathname.endsWith("order-items")).map((call) => JSON.parse(call.init.body)), ITEMS.map((item) => ({ order_id: ORDER_ID, ...item })));
   assert.ok(!calls.some((call) => call.url.hostname === "services.leadconnectorhq.com"));
+  checkCodeRequests(calls);
   checkLogs();
 });
 
@@ -191,7 +213,14 @@ for (const allowed of [true, false]) test(`production lead save respects gate ${
   process.env.GHL_LOCATION_ID = "booking-test-location";
   try {
     const calls = fakeAction(t, { allowed });
-    await assert.rejects(startHomeBooking({}, form(booking({ flexible: "Yes", note: "Pets are outside" }))), (error) => error.location === FINAL_URL);
+    await assert.rejects(startHomeBooking({}, form(booking({ note: "Pets are outside", heard: "Realtor", referral: "Agent Sample" }))), (error) => error.location === FINAL_URL);
+    const orderNote = calls.find((call) => call.url.pathname === `/v1/orders/${ORDER_ID}/notes`);
+    assert.equal(orderNote.init.method, "PUT");
+    assert.equal(JSON.parse(orderNote.init.body).internal_notes, [
+      "Office note.", "", "Booking form answers:", "Vacant or occupied: Vacant",
+      `How we get in: Lockbox, code ${LOCKBOX_CODE}`, `Gated community code: ${GATE_CODE}`, "Square footage: 2,000",
+      "What to capture or anything we should know: Pets are outside", "How did you hear about us: Realtor (Agent Sample)", "Scheduling flexible: Yes",
+    ].join("\n"));
     const lead = calls.filter((call) => call.url.hostname === "services.leadconnectorhq.com");
     assert.equal(lead.length, allowed ? 3 : 0);
     if (allowed) {
@@ -200,8 +229,15 @@ for (const allowed of [true, false]) test(`production lead save respects gate ${
       assert.equal(JSON.parse(lead[0].init.body).source, "site-booking-form");
       assert.deepEqual(JSON.parse(lead[1].init.body).tags, ["booking-started"]);
       const note = JSON.parse(lead[2].init.body).body;
-      for (const text of [PACKAGE_NAMES[0], "3 staged rooms", "2,000 sq ft", "Lockbox", "Empty", "Yes", "Pets are outside", "500 Woodlane St"]) assert.ok(note.includes(text));
+      assert.equal(note, [
+        "Booking form answers:", "Vacant or occupied: Vacant", "How we get in: Lockbox, code on the Aryeo order",
+        "Gated community code: On the Aryeo order", "Square footage: 2,000", "What to capture or anything we should know: Pets are outside",
+        "How did you hear about us: Realtor (Agent Sample)", "Scheduling flexible: Yes",
+        `Picks: ${PACKAGE_NAMES[0]}, 3 staged rooms`, "Address: 500 Woodlane St, Little Rock, AR 72201",
+      ].join("\n"));
+      for (const code of [LOCKBOX_CODE, GATE_CODE]) assert.ok(!lead[2].init.body.includes(code));
     }
+    checkCodeRequests(calls);
     checkLogs();
   } finally { process.env.VERCEL_ENV = "preview"; }
 });
@@ -254,8 +290,19 @@ for (const geo of ["down", { result: { addressMatches: [] } }]) test(`action off
 });
 for (const failStage of ["session", "open", "items"]) test(`action returns a safe full-form fallback at ${failStage}`, async (t) => {
   const checkLogs = logs(t);
-  fakeAction(t, { failStage });
-  assert.deepEqual(await startHomeBooking({}, form()), { fallbackUrl: orderFormUrl("real-estate"), error: "We couldn't carry your picks over. You can still book on the full form and choose them there." });
+  const calls = fakeAction(t, { failStage });
+  const result = await startHomeBooking({}, form());
+  assert.deepEqual(result, { fallbackUrl: orderFormUrl("real-estate"), error: "We couldn't carry your picks over. You can still book on the full form and choose them there." });
+  for (const code of [LOCKBOX_CODE, GATE_CODE]) assert.ok(!JSON.stringify(result).includes(code));
+  checkCodeRequests(calls);
+  checkLogs();
+});
+
+for (const failStage of ["noteRead", "noteWrite"]) test(`action hides codes when ${failStage} throws them`, async (t) => {
+  const checkLogs = logs(t);
+  const calls = fakeAction(t, { failStage });
+  await assert.rejects(startHomeBooking({}, form()), (error) => error.location === FINAL_URL);
+  checkCodeRequests(calls);
   checkLogs();
 });
 
@@ -265,7 +312,13 @@ test("action validates answers before requests and rejects forged picks", async 
     [{ packageName: "" }, "Choose a package or a single service."], [{ sqft: 499 }, "Enter a home size from 500 to 10,000 sq ft."],
     [{ fullName: "" }, "Add your name."], [{ email: "bad" }, "Add an email we can confirm to."], [{ phone: "555-0100" }, "Add a 10-digit phone number."],
     [{ addressText: "" }, "Add the address so we can find the home."], [{ access: "" }, "Pick one. You can change it later."], [{ occupancy: "" }, "Pick one so we know what to expect."],
+    [{ flexible: "" }, "Pick one."], [{ heard: "" }, "Pick one."], [{ heard: "Unknown source" }, "Check your answers and try again."],
   ]) assert.deepEqual(await startHomeBooking({}, form(booking(patch))), { error });
+  for (const field of ["accessDetail", "gateCode", "music", "heard", "referral"]) {
+    const older = booking();
+    delete older[field];
+    assert.deepEqual(await startHomeBooking({}, form(older)), { error: "Check your answers and try again." });
+  }
   assert.equal(calls.length, 0);
   assert.ok((await startHomeBooking({}, form(booking({ packageName: "forged" })))).error);
   assert.deepEqual(calls.map((call) => call.url.pathname), ["/v1/products"]);

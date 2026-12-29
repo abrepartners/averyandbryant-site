@@ -5,7 +5,7 @@ import { useActionState, useEffect, useRef, useState, type FormEvent } from "rea
 import { checkAddress, startHomeBooking, type HomeBookingState } from "@/app/book/home/actions";
 import { DEPOSIT_COPY } from "@/lib/booking-paths";
 import { initialPick, togglePick } from "@/lib/booking-pick";
-import { answerErrors, blankBooking, covers, money, orderLines, PACKAGE_NAMES, pickOption, readBooking, suggestFor, totalCents,
+import { answerErrors, blankBooking, covers, hasVideo, HEARD_OPTIONS, money, orderLines, PACKAGE_NAMES, pickOption, readBooking, suggestFor, totalCents,
   type BookingAnswers, type BookingPrices, type Suggestion } from "@/lib/booking-rules";
 import { tierFor, type SingleService } from "@/lib/size-tiers";
 import { track } from "@/lib/track";
@@ -69,6 +69,7 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
   const [expanded, setExpanded] = useState(false);
   const [otherAddons, setOtherAddons] = useState(false);
   const [showNote, setShowNote] = useState(false);
+  const [showGate, setShowGate] = useState(false);
   const [samples, setSamples] = useState<Record<string, boolean>>({});
   const [actionState, formAction, pending] = useActionState(startHomeBooking, initialAction);
   const [showActionError, setShowActionError] = useState(false);
@@ -90,7 +91,7 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
     try {
       const raw = sessionStorage.getItem(STORAGE_KEY);
       const saved = raw ? JSON.parse(raw) : null;
-      const restored = readBooking(saved);
+      const restored = readBooking(saved && { music: "", heard: "", referral: "", ...saved, accessDetail: "", gateCode: "" });
       if (restored) {
         const match = saved?.matched;
         const address = match?.address;
@@ -127,7 +128,7 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
 
   useEffect(() => {
     if (!ready) return;
-    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...answers, initialPackage: initialPackage ?? "" })); } catch { /* Storage is optional. */ }
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...answers, accessDetail: undefined, gateCode: undefined, initialPackage: initialPackage ?? "" })); } catch { /* Storage is optional. */ }
   }, [answers, initialPackage, ready]);
 
   useEffect(() => {
@@ -332,10 +333,26 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
         <fieldset aria-describedby={errors.access ? "access-error" : undefined}>
           <legend className="mb-2 text-sm">How do we get in?</legend>
           <div className="grid grid-cols-3 gap-2">{(["Lockbox", "Door code", "Someone meets us"] as const).map((access) => <button type="button" key={access}
-            aria-pressed={answers.access === access} onClick={() => update({ access })} className={`${buttonClass} ${answers.access === access ? "border-crimson bg-crimson/10" : ""}`}>{access}</button>)}</div>
+            aria-pressed={answers.access === access} onClick={() => update({ access, ...(answers.access !== access ? { accessDetail: "" } : {}) })} className={`${buttonClass} ${answers.access === access ? "border-crimson bg-crimson/10" : ""}`}>{access}</button>)}</div>
           {errorFor("access")}
-          <p className="mt-1 text-xs text-fg-secondary">We&apos;ll get the code from you before the shoot.</p>
+          {answers.access ? <div className="mt-2">
+            <label htmlFor="accessDetail" className="mb-1 block text-sm">{answers.access === "Lockbox" ? "Lockbox code" : answers.access === "Door code" ? "Door code" : "Who meets us?"}</label>
+            <input id="accessDetail" className={inputClass} maxLength={80} value={answers.accessDetail}
+              placeholder={answers.access === "Someone meets us" ? "Name and phone" : undefined}
+              autoComplete="off" autoCapitalize="off" spellCheck={false} inputMode="text"
+              aria-describedby={answers.access !== "Someone meets us" ? "accessDetail-hint" : undefined}
+              onChange={(e) => update({ accessDetail: e.target.value })} />
+            {answers.access !== "Someone meets us" ? <p id="accessDetail-hint" className="mt-1 text-xs text-fg-secondary">Optional. You can also text it to us before the shoot.</p> : null}
+          </div> : null}
         </fieldset>
+        <div>
+          <button type="button" className={linkClass} aria-expanded={showGate || Boolean(answers.gateCode)} aria-controls="booking-gate" onClick={() => setShowGate(!showGate)}>Gated community? Add the gate code</button>
+          {showGate || answers.gateCode ? <div id="booking-gate">
+            <label htmlFor="gateCode" className="mb-1 block text-sm">Gate code</label>
+            <input id="gateCode" className={inputClass} maxLength={40} value={answers.gateCode}
+              autoComplete="off" autoCapitalize="off" spellCheck={false} inputMode="text" onChange={(e) => update({ gateCode: e.target.value })} />
+          </div> : null}
+        </div>
         <fieldset aria-describedby={errors.occupancy ? "occupancy-error" : undefined}>
           <legend className="mb-2 text-sm">Is the home lived in or empty?</legend>
           <div className="grid grid-cols-2 gap-2">{(["Lived in", "Empty"] as const).map((occupancy) => <button key={occupancy} type="button" aria-pressed={answers.occupancy === occupancy}
@@ -344,16 +361,23 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
         </fieldset>
         {answers.occupancy === "Empty" ? <>
           {covers(answers.packageName, "staging") ? <p className="text-xs text-fg-secondary">3 staged rooms are already in your package.</p> : <Offer suggestion={suggestion} onAdd={addSuggestion} />}
-          <fieldset><legend className="mb-2 text-sm">Can the time move if we need it to?</legend>
-            <div className="grid grid-cols-2 gap-2">{(["Yes", "No"] as const).map((flexible) => <button key={flexible} type="button" aria-pressed={answers.flexible === flexible}
-              onClick={() => update({ flexible: answers.flexible === flexible ? "" : flexible })} className={`${buttonClass} ${answers.flexible === flexible ? "border-crimson bg-crimson/10" : ""}`}>{flexible}</button>)}</div>
-          </fieldset>
         </> : null}
+        <fieldset aria-invalid={Boolean(errors.flexible)} aria-describedby={`flexible-hint${errors.flexible ? " flexible-error" : ""}`}>
+          <legend className="mb-2 text-sm">Can the time move if we need it to?</legend>
+          <div className="grid grid-cols-2 gap-2">{(["Yes", "No"] as const).map((flexible) => <button key={flexible} type="button" aria-pressed={answers.flexible === flexible}
+            onClick={() => update({ flexible: answers.flexible === flexible ? "" : flexible })} className={`${buttonClass} ${answers.flexible === flexible ? "border-crimson bg-crimson/10" : ""}`}>{flexible}</button>)}</div>
+          {errorFor("flexible")}
+          <p id="flexible-hint" className="mt-1 text-xs text-fg-secondary">If yes, we may shift your time on the shoot day to fit the route.</p>
+        </fieldset>
+        {hasVideo(answers) ? <div>
+          <label htmlFor="music" className="mb-1 block text-sm">Music for the video</label>
+          <input id="music" className={inputClass} maxLength={150} value={answers.music} aria-describedby="music-hint" onChange={(e) => update({ music: e.target.value })} />
+          <p id="music-hint" className="mt-1 text-xs text-fg-secondary">Optional. A style or a link.</p>
+        </div> : null}
         <div>
-          <button type="button" className={linkClass} aria-expanded={showNote} aria-controls="booking-note" onClick={() => setShowNote(!showNote)}>Add a note</button>
-          {showNote ? <div id="booking-note"><label htmlFor="note" className="mb-1 block text-sm">Anything else we should know?</label>
-            <input id="note" className={inputClass} maxLength={300} value={answers.note} onChange={(e) => update({ note: e.target.value })} />
-            <p className="mt-1 text-sm text-fg-secondary">Leave door codes out. We get those from you before the shoot.</p>
+          <button type="button" className={linkClass} aria-expanded={showNote} aria-controls="booking-note" onClick={() => setShowNote(!showNote)}>Add notes for the shoot</button>
+          {showNote ? <div id="booking-note"><label htmlFor="note" className="mb-1 block text-sm">What should we capture? Anything we should know?</label>
+            <input id="note" className={inputClass} maxLength={300} value={answers.note} placeholder="Hidden pantry, fire pit, a pet at home" onChange={(e) => update({ note: e.target.value })} />
           </div> : null}
         </div>
       </div> : <div className="space-y-4">
@@ -366,6 +390,19 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
             aria-describedby={errors[field.key] ? `${field.key}-error` : undefined} onChange={(e) => update({ [field.key]: e.target.value })} />
           {errorFor(field.key)}
         </div>)}
+        <div>
+          <label htmlFor="heard" className="mb-1 block text-sm">How did you hear about us?</label>
+          <select id="heard" className={inputClass} required value={answers.heard} aria-invalid={Boolean(errors.heard)}
+            aria-describedby={errors.heard ? "heard-error" : undefined} onChange={(e) => update({ heard: e.target.value as BookingAnswers["heard"] })}>
+            <option value="">Choose one</option>
+            {HEARD_OPTIONS.map((heard) => <option key={heard} value={heard}>{heard}</option>)}
+          </select>
+          {errorFor("heard")}
+        </div>
+        {answers.heard === "Realtor" || answers.heard === "Other" ? <div>
+          <label htmlFor="referral" className="mb-1 block text-sm">Who can we thank?</label>
+          <input id="referral" className={inputClass} maxLength={100} value={answers.referral} placeholder="Name, so we can thank them" onChange={(e) => update({ referral: e.target.value })} />
+        </div> : null}
         <p className="rounded border border-white/10 bg-card p-3 text-sm leading-relaxed text-fg-secondary">Half is due when you book: {money(total / 2)} plus tax. The rest is due before downloads.</p>
         {showActionError && !pending && actionState.error ? <div role="alert" className="space-y-2 text-sm text-red-300">
           <p>{actionState.error}</p>
