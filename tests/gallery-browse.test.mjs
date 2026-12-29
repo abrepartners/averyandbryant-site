@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { browseItems, normalizeStreet } from "../src/lib/gallery-browse.ts";
+import { browseItems, normalizeStreet, rankItems } from "../src/lib/gallery-browse.ts";
 
 function item(id, street, overrides = {}) {
   return {
@@ -143,4 +143,25 @@ test("real gallery has one tile per normalized home, at most two per street and 
   }
   assert.deepEqual(source, before);
   assert.ok(result.length < source.length);
+});
+
+test("rankItems hides listed homes and puts higher scores first, keeping file order on ties", () => {
+  const list = [item("a", "1 Oak St"), item("b", "2 Elm St"), item("c", "3 Ash St"), item("d", "4 Fir St")];
+  const out = rankItems(list, { scores: { a: 3, b: 5, d: 5 }, hidden: ["c"] });
+  assert.deepEqual(out.map((i) => i.id), ["b", "d", "a"]);
+  assert.equal(list.length, 4);
+});
+
+test("gallery rank file matches the gallery data and leaves every category populated", () => {
+  const items = JSON.parse(readFileSync(new URL("../data/gallery-curated.json", import.meta.url), "utf8"));
+  const rank = JSON.parse(readFileSync(new URL("../data/gallery-rank.json", import.meta.url), "utf8"));
+  const ids = new Set(items.map((i) => i.id));
+  for (const id of [...rank.hidden, ...Object.keys(rank.scores)]) assert.ok(ids.has(id), id);
+  for (const id of rank.hidden) assert.equal(rank.scores[id], undefined);
+  const shown = rankItems(items, rank);
+  assert.equal(shown.length, items.length - rank.hidden.length);
+  for (const label of new Set(items.map((i) => i.label))) {
+    assert.ok(shown.filter((i) => i.label === label).length >= 2, label);
+  }
+  assert.ok((rank.scores[shown[0].id] ?? 3) >= (rank.scores[shown[shown.length - 1].id] ?? 3));
 });

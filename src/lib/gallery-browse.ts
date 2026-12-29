@@ -66,3 +66,16 @@ export function browseItems(items: GalleryItem[]): GalleryItem[] {
   }
   return result.map((entry) => entry.item);
 }
+
+export type GalleryRank = { scores: Record<string, number>; hidden: string[] };
+
+/** Drops hidden homes and puts the strongest first; unscored homes sit mid-list. */
+export function rankItems(items: GalleryItem[], rank: GalleryRank): GalleryItem[] {
+  const hidden = new Set(rank.hidden);
+  const score = (item: GalleryItem) => rank.scores[item.id] ?? 3;
+  return items
+    .filter((item) => !hidden.has(item.id))
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => score(b.item) - score(a.item) || a.index - b.index)
+    .map((entry) => entry.item);
+}

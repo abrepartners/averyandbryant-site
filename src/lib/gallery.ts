@@ -1,5 +1,7 @@
 import curated from "../../data/gallery-curated.json";
 import featured from "../../data/featured-homes.json";
+import rank from "../../data/gallery-rank.json";
+import { rankItems } from "@/lib/gallery-browse";
 import type { GalleryItem } from "@/components/gallery-grid";
 import type { FeaturedHome } from "@/components/featured-homes";
 
@@ -107,7 +109,7 @@ export const GALLERY_VERTICALS: GalleryVertical[] = [
   },
 ];
 
-const items = curated as GalleryItem[];
+const items = rankItems(curated as GalleryItem[], rank);
 const homes = featured as FeaturedHome[];
 
 export function galleryVertical(slug: string): GalleryVertical | undefined {

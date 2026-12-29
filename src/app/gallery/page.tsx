@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { GalleryGrid, type GalleryItem } from "@/components/gallery-grid";
 import { GALLERY_VERTICALS, tileFor } from "@/lib/gallery";
-import { browseItems } from "@/lib/gallery-browse";
+import { browseItems, rankItems } from "@/lib/gallery-browse";
+import rank from "../../../data/gallery-rank.json";
 import curated from "../../../data/gallery-curated.json";
 import drone from "../../../data/drone-showcase.json";
 import { Eyebrow } from "@/components/eyebrow";
@@ -23,7 +24,7 @@ export const metadata = {
     "Browse real work from Avery & Bryant: real estate, Airbnb / Rentals, multi-family, commercial, land and new construction media across Central Arkansas. Every image is a real client listing.",
 };
 
-const items = curated as GalleryItem[];
+const items = rankItems(curated as GalleryItem[], rank);
 type ShotItem = { url: string; thumb: string; city: string; label: string };
 const droneShots = drone as ShotItem[];
 
