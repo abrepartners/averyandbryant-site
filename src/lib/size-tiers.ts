@@ -3,6 +3,7 @@
 export type SizeTier = {
   /** Smallest home this price covers, in square feet. */
   min: number;
+  variantId: string;
   /** Largest home this price covers, in square feet. */
   max: number;
   /** Price in cents. */
@@ -10,7 +11,7 @@ export type SizeTier = {
 };
 
 /** One way to buy a single service: a photo count, a video length, or one flat price. */
-export type ServiceOption = { label: string; price: number };
+export type ServiceOption = { label: string; price: number; variantId: string };
 
 export type SingleService = {
   key: string;
