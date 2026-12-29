@@ -9,7 +9,7 @@ const fixture = { result: { addressMatches: [{ matchedAddress: "500 WOODLANE ST,
   addressComponents: { fromAddress: "400", toAddress: "598", preDirection: "", streetName: "WOODLANE", suffixType: "ST", suffixDirection: "", city: "LITTLE ROCK", state: "AR", zip: "72201" } }] } };
 test("match uses matched street number, title case, required coordinates and the Census contract", async (t) => {
   const signal = new AbortController().signal;
-  t.mock.method(AbortSignal, "timeout", (ms) => { assert.equal(ms, 6000); return signal; });
+  t.mock.method(AbortSignal, "timeout", (ms) => { assert.equal(ms, 5000); return signal; });
   const result = await geocode("500 Woodlane St, Little Rock, AR 72201", async (input, init) => {
     const url = new URL(input);
     assert.equal(url.origin, "https://geocoding.geo.census.gov");
@@ -25,6 +25,23 @@ test("match uses matched street number, title case, required coordinates and the
   assert.deepEqual(result, { status: "match", display: "500 Woodlane St, Little Rock, AR 72201", address: {
     street_number: "500", street_name: "Woodlane St", city: "Little Rock", state_or_province: "AR", postal_code: "72201", country: "US", latitude: 34.7465, longitude: -92.2896,
   } });
+});
+test("a slow first lookup is retried once with a longer wait, then matches", async (t) => {
+  const waits = [];
+  let calls = 0;
+  t.mock.method(AbortSignal, "timeout", (ms) => { waits.push(ms); return new AbortController().signal; });
+  const result = await geocode("500 Woodlane St, Little Rock, AR 72201", async () => {
+    calls += 1;
+    if (calls === 1) throw new DOMException("slow", "TimeoutError");
+    return Response.json(fixture);
+  });
+  assert.equal(result.status, "match");
+  assert.deepEqual(waits, [5000, 9000]);
+});
+test("no match is final: it is not retried", async () => {
+  let calls = 0;
+  assert.deepEqual(await geocode("unknown", async () => { calls += 1; return Response.json({ result: { addressMatches: [] } }); }), { status: "none" });
+  assert.equal(calls, 1);
 });
 test("no match remains distinct from downtime", async () => {
   assert.deepEqual(await geocode("unknown", async () => Response.json({ result: { addressMatches: [] } })), { status: "none" });

@@ -3,11 +3,18 @@ import type { MatchedHome } from "./booking-rules";
 export type GeocodeResult = { status: "match"; address: MatchedHome; display: string } | { status: "none" | "down" };
 const titleCase = (text: string) => text.toLowerCase().replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 
+// The free Census lookup is sometimes slow on the first ask for an address (9 s seen 2026-12-29) and fast on the next.
+// One retry with a longer wait keeps a real address from reading as "not on the map".
 export async function geocode(address: string, fetcher: typeof fetch = fetch): Promise<GeocodeResult> {
+  const first = await lookup(address, fetcher, 5000);
+  return first.status === "down" ? lookup(address, fetcher, 9000) : first;
+}
+
+async function lookup(address: string, fetcher: typeof fetch, waitMs: number): Promise<GeocodeResult> {
   try {
     const url = new URL("https://geocoding.geo.census.gov/geocoder/locations/onelineaddress");
     url.search = new URLSearchParams({ address, benchmark: "Public_AR_Current", format: "json" }).toString();
-    const res = await fetcher(url, { method: "GET", cache: "no-store", signal: AbortSignal.timeout(6000) });
+    const res = await fetcher(url, { method: "GET", cache: "no-store", signal: AbortSignal.timeout(waitMs) });
     if (res.status !== 200) return { status: "down" };
     const body = await res.json();
     const matches = body?.result?.addressMatches;
