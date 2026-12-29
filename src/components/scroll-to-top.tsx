@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export function ScrollToTop() {
   const [visible, setVisible] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const handleScroll = () => setVisible(window.scrollY > 500);
@@ -15,7 +17,9 @@ export function ScrollToTop() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  if (!visible) return null;
+  // The booking form pins its total and Continue button to the bottom of the
+  // phone screen. This button would sit on top of it.
+  if (!visible || pathname === "/book/home") return null;
 
   return (
     <button

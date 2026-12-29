@@ -6,24 +6,25 @@ export const serviceSamples: Record<SampleServiceKey, Pick<SingleService, "blurb
   photos: {
     blurb: "Bright, true-to-life photos of every room and the outside, ready for the MLS, print and social.",
     samples: [
+      { kind: "image", src: "/images/services/photos/modern-exterior.jpg", alt: "Front exterior of a new white brick and stone home in Benton, photographed for the listing" },
+      { kind: "image", src: "/images/portfolio-interior-2.jpg", alt: "Modern kitchen with dark cabinets and an island, photographed for the listing" },
       { kind: "image", src: "/images/services/photos/great-room-beams-little-rock.jpg", alt: "Beamed great room with a vaulted ceiling in a Little Rock home, photographed for the listing" },
-      { kind: "image", src: "/images/services/photos/white-kitchen-little-rock.jpg", alt: "White kitchen in a Little Rock home, photographed for the listing" },
-      { kind: "image", src: "/images/services/photos/styled-bedroom.jpg", alt: "Styled bedroom photographed for a home listing" },
     ],
   },
   video: {
     blurb: "A walkthrough film with smooth camera moves and music, made for the MLS, YouTube and social.",
     samples: [
-      { kind: "video", src: "/images/services/video-tours/tour-1.mp4", poster: "/images/services/video-tours/tour-1-poster.jpg", alt: "Cinematic Tour, Clinton" },
       { kind: "video", src: "/videos/film-modern-villa-pool.mp4", poster: "/videos/film-modern-villa-pool.jpg", alt: "Cinematic Tour, Little Rock" },
+      { kind: "video", src: "/videos/film-farmhouse-acreage-golden-hour.mp4", poster: "/videos/film-farmhouse-acreage-golden-hour.jpg", alt: "Cinematic Tour, Alexander" },
       { kind: "video", src: "/videos/film-glass-house-woods.mp4", poster: "/videos/film-glass-house-woods.jpg", alt: "Cinematic Tour with the agent, Little Rock" },
     ],
   },
   drone: {
     blurb: "Photos and video from above that show the lot, the roofline and what is nearby.",
     samples: [
-      { kind: "image", src: "/images/services/drone/aerial-ranch.jpg", alt: "Aerial view of a ranch home and its surrounding lot" },
       { kind: "image", src: "/images/services/drone/lakefront-home-aerial-hot-springs.jpg", alt: "Aerial view of a lakefront home in Hot Springs, Arkansas, with the water and ridgeline behind it" },
+      { kind: "image", src: "/images/services/drone/lakefront-estate-aerial.jpg", alt: "Aerial view of an estate and its pasture on the water in Scott, Arkansas" },
+      { kind: "image", src: "/images/services/drone/pasture-estate-aerial.jpg", alt: "Aerial view of an estate home and its pasture in Little Rock, Arkansas" },
     ],
   },
   zillow3d: {
@@ -42,9 +43,9 @@ export const serviceSamples: Record<SampleServiceKey, Pick<SingleService, "blurb
   reel: {
     blurb: "A short vertical video made for Instagram, Facebook and TikTok.",
     samples: [
-      { kind: "video", src: "/videos/reel-cabin-on-stilts.mp4", poster: "/videos/reel-cabin-on-stilts.jpg", alt: "Listing Reel, Little Rock", vertical: true },
-      { kind: "video", src: "/videos/reel-glass-modern-lake.mp4", poster: "/videos/reel-glass-modern-lake.jpg", alt: "Listing Reel with the agent, Hot Springs", vertical: true },
       { kind: "video", src: "/videos/reel-greek-revival-mansion.mp4", poster: "/videos/reel-greek-revival-mansion.jpg", alt: "Listing Reel, historic Little Rock", vertical: true },
+      { kind: "video", src: "/videos/reel-glass-modern-lake.mp4", poster: "/videos/reel-glass-modern-lake.jpg", alt: "Listing Reel with the agent, Hot Springs", vertical: true },
+      { kind: "video", src: "/videos/reel-cabin-on-stilts.mp4", poster: "/videos/reel-cabin-on-stilts.jpg", alt: "Listing Reel, Little Rock", vertical: true },
     ],
   },
   twilight: {
