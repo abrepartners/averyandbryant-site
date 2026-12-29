@@ -248,8 +248,8 @@ export function HomeBooking({
                       key={s.key}
                       className="min-w-0 overflow-hidden p-5 md:px-8"
                     >
-                      <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                        <div>
+                      <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
+                        <div className="shrink-0">
                           <p className="text-sm text-fg">{s.label}</p>
                           <button
                             type="button"
@@ -258,7 +258,7 @@ export function HomeBooking({
                             onClick={() => setOpenSamples((v) => ({ ...v, [s.key]: !v[s.key] }))}
                             className="mt-2 inline-flex min-h-[44px] items-center gap-3 text-sm text-fg underline decoration-white/30 underline-offset-4 transition-colors hover:text-crimson hover:decoration-crimson"
                           >
-                            <span>{openSamples[s.key] ? "Hide" : "See what you get"}</span>
+                            <span className="whitespace-nowrap">{openSamples[s.key] ? "Hide" : "See what you get"}</span>
                             <ChevronDown
                               aria-hidden="true"
                               className={`h-4 w-4 shrink-0 transition-transform ${openSamples[s.key] ? "rotate-180" : ""}`}
@@ -286,7 +286,7 @@ export function HomeBooking({
                             ) : null}
                           </button>
                         </div>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex min-w-0 flex-wrap gap-2 md:justify-end">
                           {options.map((o, i) => {
                             const k = `one:${s.key}:${i}`;
                             const selected = chosen === k;
