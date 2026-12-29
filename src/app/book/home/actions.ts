@@ -17,6 +17,7 @@ export async function startHomeBooking(
   _prev: HomeBookingState,
   formData: FormData,
 ): Promise<HomeBookingState> {
+  if (!str(formData, "package")) return { error: "Choose a package or a single service." };
   const email = str(formData, "email");
   if (!email) return { error: "Email is required." };
   // Aryeo rejects customer_data without a phone (422), which drops the pre-fill.

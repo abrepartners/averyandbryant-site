@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GalleryGrid, type GalleryItem } from "@/components/gallery-grid";
 import { GALLERY_VERTICALS, tileFor } from "@/lib/gallery";
+import { browseItems } from "@/lib/gallery-browse";
 import curated from "../../../data/gallery-curated.json";
 import drone from "../../../data/drone-showcase.json";
 import { Eyebrow } from "@/components/eyebrow";
@@ -186,7 +187,7 @@ export default function GalleryPage() {
               </span>
             </summary>
             <div className="mt-10">
-              <GalleryGrid items={items} />
+              <GalleryGrid items={browseItems(items)} />
             </div>
           </details>
         </div>

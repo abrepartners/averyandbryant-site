@@ -3,7 +3,9 @@
 import { DEPOSIT_COPY } from "@/lib/booking-paths";
 import Image from "next/image";
 import { useActionState, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { startHomeBooking, type HomeBookingState } from "@/app/book/home/actions";
+import { initialPick, togglePick } from "@/lib/booking-pick";
 import { dollars, tierFor, type SingleService, type SizeTier } from "@/lib/size-tiers";
 
 export type BookingPackage = {
@@ -60,9 +62,7 @@ export function HomeBooking({
 }) {
   const [state, formAction, pending] = useActionState(startHomeBooking, initialState);
   const [typed, setTyped] = useState(String(START_SQFT));
-  const [chosen, setChosen] = useState(
-    packages.find((p) => p.name === initialPackage)?.name ?? packages.find((p) => p.recommended)?.name ?? packages[0]?.name ?? "",
-  );
+  const [chosen, setChosen] = useState(() => initialPick(packages, initialPackage));
 
   const sqft = Number(typed.replace(/[^\d]/g, "")) || 0;
   const tooSmall = sqft > 0 && sqft < MIN_SQFT;
@@ -103,6 +103,7 @@ export function HomeBooking({
   return (
     <form action={formAction} className="space-y-20">
       <input type="hidden" name="sqft" value={sqft} />
+      <input type="hidden" name="package" value={chosen} />
 
       {/* 01 Size */}
       <div>
@@ -168,15 +169,18 @@ export function HomeBooking({
               <label
                 key={p.name}
                 className={`relative flex cursor-pointer flex-col rounded-lg border bg-card p-6 transition-colors has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-crimson md:p-8 ${
-                  selected ? "border-crimson/60" : "border-white/5 hover:border-white/20"
+                  selected
+                    ? "border-crimson/60"
+                    : p.recommended
+                      ? "border-crimson/30 hover:border-crimson/60"
+                      : "border-white/5 hover:border-white/20"
                 }`}
               >
                 <input
-                  type="radio"
-                  name="package"
+                  type="checkbox"
                   value={p.name}
                   checked={selected}
-                  onChange={() => setChosen(p.name)}
+                  onChange={() => setChosen((current) => togglePick(current, p.name))}
                   className="sr-only"
                 />
                 {p.recommended ? (
@@ -252,9 +256,34 @@ export function HomeBooking({
                             aria-expanded={Boolean(openSamples[s.key])}
                             aria-controls={`samples-${s.key}`}
                             onClick={() => setOpenSamples((v) => ({ ...v, [s.key]: !v[s.key] }))}
-                            className="mt-2 text-[11px] uppercase tracking-[0.2em] text-fg-secondary transition-colors hover:text-crimson"
+                            className="mt-2 inline-flex min-h-[44px] items-center gap-3 text-sm text-fg underline decoration-white/30 underline-offset-4 transition-colors hover:text-crimson hover:decoration-crimson"
                           >
-                            {openSamples[s.key] ? "Hide" : "See what you get"}
+                            <span>{openSamples[s.key] ? "Hide" : "See what you get"}</span>
+                            <ChevronDown
+                              aria-hidden="true"
+                              className={`h-4 w-4 shrink-0 transition-transform ${openSamples[s.key] ? "rotate-180" : ""}`}
+                            />
+                            {s.samples?.length ? (
+                              <span aria-hidden="true" className="hidden gap-1.5 md:flex">
+                                {s.samples
+                                  .map((sample) => sample.kind === "image" ? sample.src : sample.poster)
+                                  .filter((src): src is string => Boolean(src))
+                                  .slice(0, 3)
+                                  .map((src) => (
+                                    <Image
+                                      key={src}
+                                      src={src}
+                                      alt=""
+                                      aria-hidden="true"
+                                      width={64}
+                                      height={44}
+                                      sizes="64px"
+                                      loading="lazy"
+                                      className="h-11 w-16 rounded object-cover"
+                                    />
+                                  ))}
+                              </span>
+                            ) : null}
                           </button>
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -272,11 +301,11 @@ export function HomeBooking({
                                 }`}
                               >
                                 <input
-                                  type="radio"
-                                  name="package"
+                                  type="checkbox"
                                   value={k}
                                   checked={selected}
-                                  onChange={() => setChosen(k)}
+                                  aria-label={s.options.length > 1 ? `${s.label}, ${o.label}` : s.label}
+                                  onChange={() => setChosen((current) => togglePick(current, k))}
                                   className="sr-only"
                                 />
                                 {s.tiers ? null : <span>{o.label} </span>}
@@ -290,7 +319,7 @@ export function HomeBooking({
                       </div>
                       <div id={`samples-${s.key}`} hidden={!openSamples[s.key]} className="mt-4 min-w-0">
                         <p className="text-sm text-fg-secondary">{s.blurb}</p>
-                        {s.samples?.length ? (
+                        {openSamples[s.key] && s.samples?.length ? (
                           <div className="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-3">
                             {s.samples.map((sample) => (
                               <div
@@ -308,7 +337,28 @@ export function HomeBooking({
                                     />
                                   </div>
                                 ) : (
-                                  <video src={sample.src} poster={sample.poster} aria-label={sample.alt} controls muted playsInline preload="none" className={`w-full rounded object-cover ${sample.vertical ? "aspect-[9/16]" : "aspect-video"}`} />
+                                  <video
+                                    src={sample.src}
+                                    poster={sample.poster}
+                                    aria-label={sample.alt}
+                                    controls
+                                    muted
+                                    playsInline
+                                    preload="none"
+                                    onPointerEnter={(e) => {
+                                      if (
+                                        e.pointerType !== "touch" &&
+                                        window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches
+                                      ) {
+                                        e.currentTarget.muted = true;
+                                        void e.currentTarget.play().catch(() => {});
+                                      }
+                                    }}
+                                    onPointerLeave={(e) => {
+                                      if (e.pointerType !== "touch") e.currentTarget.pause();
+                                    }}
+                                    className={`w-full rounded object-cover ${sample.vertical ? "aspect-[9/16]" : "aspect-video"}`}
+                                  />
                                 )}
                               </div>
                             ))}
@@ -325,7 +375,7 @@ export function HomeBooking({
                   more, the{" "}
                   <button
                     type="button"
-                    onClick={() => setChosen(pick.upgrade!.name)}
+                    onClick={() => setChosen((current) => togglePick(current, pick.upgrade!.name))}
                     className="text-fg-strong underline decoration-white/30 underline-offset-4 hover:decoration-crimson"
                   >
                     {pick.upgrade.name}
@@ -380,7 +430,13 @@ export function HomeBooking({
           <div className="flex flex-col justify-between gap-8 border-t border-white/5 pt-8 md:border-l md:border-t-0 md:pl-10 md:pt-0">
             <div>
               <p className={labelClass}>Your pick</p>
-              <p className="mt-3 font-display text-lg font-light text-fg">{pick?.label}</p>
+              {pick ? (
+                <p className="mt-3 font-display text-lg font-light text-fg">{pick.label}</p>
+              ) : (
+                <p className="mt-3 text-sm text-fg-secondary">
+                  Nothing picked yet. Choose a package or a single service above.
+                </p>
+              )}
               {pick?.price != null ? (
                 <p className="mt-1 text-sm text-fg-secondary">
                   <span className="tabular-nums text-fg-strong">{dollars(pick.price)}</span> for{" "}
@@ -399,6 +455,7 @@ export function HomeBooking({
               ) : null}
               <button
                 type="submit"
+                disabled={pending || !sized || !chosen}
                 className="inline-flex w-full items-center justify-center rounded bg-crimson px-8 py-4 text-[11px] uppercase tracking-[0.2em] text-white transition-colors hover:bg-crimson-dark disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {pending ? "Starting your order" : "Continue to scheduling"}
