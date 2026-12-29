@@ -214,19 +214,19 @@ const services: Service[] = [
       "AI-powered staging. 12+ interior styles. Empty rooms to styled spaces in under 48 hours. Virtual twilight is $39 per image.",
     image: "/images/showcase-staging-after.jpg",
     imageAlt:
-      "Primary bedroom after virtual staging, furnished with a bed, a gray sofa, a jute rug, and framed art",
+      "Living room after virtual staging, furnished with a curved sofa, two green chairs, a rug, and framed art",
     preview: {
       kind: "images",
       items: [
         {
           src: "/images/showcase-staging-before.jpg",
           label: "Before",
-          alt: "Primary bedroom photographed empty before virtual staging",
+          alt: "Living room photographed empty before virtual staging",
         },
         {
           src: "/images/showcase-staging-after.jpg",
           label: "After",
-          alt: "The same primary bedroom after virtual staging, furnished and styled",
+          alt: "The same living room after virtual staging, furnished and styled",
         },
       ],
     },
@@ -732,7 +732,7 @@ export default function HomePage() {
                     <div className="relative aspect-[4/3]">
                       <Image
                         src={cap.image.before}
-                        alt="Primary bedroom photographed empty before virtual staging"
+                        alt="Living room photographed empty before virtual staging"
                         fill
                         sizes="(min-width: 1024px) 200px, 50vw"
                         className="object-cover"
@@ -744,7 +744,7 @@ export default function HomePage() {
                     <div className="relative aspect-[4/3]">
                       <Image
                         src={cap.image.after}
-                        alt="The same primary bedroom after virtual staging, furnished and styled"
+                        alt="The same living room after virtual staging, furnished and styled"
                         fill
                         sizes="(min-width: 1024px) 200px, 50vw"
                         className="object-cover"
