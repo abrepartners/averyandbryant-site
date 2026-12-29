@@ -1,9 +1,15 @@
 import { tierFor, type ServiceOption, type SingleService, type SizeTier } from "./size-tiers";
+import { cleanTyped, type TypedAddress } from "./typed-address";
 
 export const PACKAGE_NAMES = ["Listing Launch Kit", "Listing Domination System", "Market Takeover Blueprint"] as const;
 export const HEARD_OPTIONS = ["Booked before", "Realtor", "Google", "Instagram", "Facebook", "TikTok", "YouTube", "Other"] as const;
 const [LAUNCH, DOMINATION, TAKEOVER] = PACKAGE_NAMES;
-export type BookingPackage = { name: string; tiers: SizeTier[]; inclusions?: string[] };
+export type BookingPackage = { name: string; tiers: SizeTier[]; inclusions?: string[]; buildsOn?: string };
+
+export function packageBuildsOn(name: string, pricing: { packages: { name: string; valueItems: { label: string }[] }[] }): string | undefined {
+  const items = pricing.packages.find((pkg) => pkg.name === name)?.valueItems;
+  return PACKAGE_NAMES.find((base) => items?.some((item) => item.label === `Everything in ${base}`));
+}
 export type AddonKey = "video" | "twilight" | "staging" | "rush";
 export type BookingPrices = {
   packages: BookingPackage[];
@@ -42,6 +48,7 @@ export type BookingAnswers = BookingSelection & {
   email: string;
   phone: string;
   addressChecked: boolean;
+  confirmed?: TypedAddress;
   matched?: { address: MatchedHome; display: string; miles: number; feeCents: number };
 };
 
@@ -67,8 +74,10 @@ export function readBooking(value: unknown): BookingAnswers | null {
       !["", ...HEARD_OPTIONS].includes(v.heard as string) ||
       !["", "Empty", "Lived in"].includes(v.occupancy as string) ||
       !["", "Yes", "No"].includes(v.flexible as string)) return null;
+  const confirmed = cleanTyped(v.confirmed);
   return {
     ...blankBooking(),
+    ...(confirmed ? { confirmed } : {}),
     sqft: v.sqft, rooms: v.rooms, video: v.video as boolean, twilight: v.twilight as boolean, rush: v.rush as boolean,
     packageName: (v.packageName as string).slice(0, 100),
     picks: v.picks.map((p) => ({ key: p.key.slice(0, 100), option: p.option.slice(0, 150) })),
@@ -87,7 +96,7 @@ export function hasVideo(answers: BookingSelection): boolean {
   return answers.packageName === TAKEOVER || answers.video || answers.picks.some((pick) => pick.key === "video");
 }
 
-export function noteLines(answers: BookingAnswers, { codes }: { codes: boolean }): string[] {
+export function noteLines(answers: BookingAnswers, { codes, typedAddress = false }: { codes: boolean; typedAddress?: boolean }): string[] {
   const oneLine = (value: string) => value.replace(/\s+/g, " ").trim();
   const detail = oneLine(answers.accessDetail);
   const gate = oneLine(answers.gateCode);
@@ -112,6 +121,7 @@ export function noteLines(answers: BookingAnswers, { codes }: { codes: boolean }
     ...(hasVideo(answers) ? [`Video music: ${music || "No preference"}`] : []),
     `How did you hear about us: ${answers.heard}${referral ? ` (${referral})` : ""}`,
     `Scheduling flexible: ${answers.flexible}`,
+    ...(typedAddress ? ["Address check: not on the map. Typed by the client. Map point is the ZIP center, confirm travel."] : []),
   ];
 }
 
@@ -130,6 +140,30 @@ export function coverageKey(pick: SinglePick): string {
 }
 export function money(cents: number): string {
   return `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+}
+export function travelNote(answers: BookingAnswers, total: number): { order: string; bar: string | null; deposit: string } | null {
+  const half = `Half is due when you book: ${money(total / 2)} plus tax`;
+  const rest = " The rest is due before downloads.";
+  if (answers.confirmed) return { order: "Plus travel. We'll confirm it for this address.", bar: "plus travel, we'll confirm",
+    deposit: `${half} and half of any travel fee.${rest}` };
+  if (!answers.addressChecked || !answers.matched) return null;
+  const fee = answers.matched.feeCents;
+  return fee > 0
+    ? { order: `Plus about ${money(fee)} travel, added when you pick a time.`, bar: `plus about ${money(fee)} travel`,
+      deposit: `${half} and half of the travel fee (about ${money(fee / 2)}).${rest}` }
+    : { order: "Travel is free for this address.", bar: null, deposit: `${half}.${rest}` };
+}
+
+export function switchToSingles(answers: BookingAnswers, prices: BookingPrices): BookingAnswers {
+  const picks = [...answers.picks];
+  if (answers.twilight && !picks.some((pick) => pick.key === "twilight")) {
+    const service = prices.singles.find((single) => single.key === "twilight");
+    const pick = service && { key: service.key, option: service.tiers ? "" : service.options[0]?.label };
+    if (pick && pick.option !== undefined && pickOption({ ...pick, option: pick.option }, answers.sqft, prices)) {
+      picks.push({ ...pick, option: pick.option });
+    }
+  }
+  return { ...answers, mode: "singles", packageName: "", twilight: false, picks };
 }
 export function pickOption(pick: SinglePick, sqft: number, prices: BookingPrices): ServiceOption | null {
   const service = prices.singles.find((s) => s.key === pick.key);
@@ -157,7 +191,8 @@ export function orderLines(state: BookingSelection, prices: BookingPrices): Orde
   for (const key of ["video", "twilight", "rush", "staging"] as const) {
     const option = prices.addons[key];
     const quantity = key === "staging" ? (state.occupancy === "Empty" ? state.rooms : 0) : state[key] ? 1 : 0;
-    if (!option || !quantity || covers(state.packageName, key === "twilight" ? "real-twilight" : key)) continue;
+    if (!option || !quantity || covers(state.packageName, key === "twilight" ? "real-twilight" : key) ||
+        (key === "twilight" && !state.packageName && state.picks.some((pick) => pick.key === "twilight"))) continue;
     const label = { video: "Cinematic video", twilight: "Real twilight shoot", rush: "Rush delivery, 6 hours", staging: `${quantity} staged ${quantity === 1 ? "room" : "rooms"}` }[key];
     lines.push({ id: key, label, cents: option.price * quantity, removable: true, variantId: option.variantId, quantity });
   }

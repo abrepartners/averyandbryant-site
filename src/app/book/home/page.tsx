@@ -4,6 +4,7 @@ import { Eyebrow } from "@/components/eyebrow";
 import { BookingSteps } from "@/components/booking-steps";
 import { getLiveProducts, bookingPrices } from "@/lib/live-prices";
 import { realEstatePricing } from "@/lib/pricing";
+import { packageBuildsOn } from "@/lib/booking-rules";
 import { serviceSamples, type SampleServiceKey } from "@/lib/service-samples";
 
 // Home listings: size first, live prices, then the Aryeo form pre-filled.
@@ -24,6 +25,7 @@ export default async function BookHomePage({ searchParams }: { searchParams: Pro
   const prices = bookingPrices(live);
   const packages = prices.packages.map((pkg) => ({
     ...pkg,
+    buildsOn: packageBuildsOn(pkg.name, realEstatePricing),
     inclusions: realEstatePricing.packages.find((p) => p.name === pkg.name)?.keyInclusions ?? [],
   }));
   const singles = prices.singles.map((service) => ({

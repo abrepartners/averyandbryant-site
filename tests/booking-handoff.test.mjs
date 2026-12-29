@@ -12,7 +12,7 @@ registerHooks({ resolve(specifier, context, next) {
   return next(specifier, context);
 } });
 const { bookingHandoff, BookingHandoffError, mergeNotes, NOTE_LIMIT } = await import("../src/lib/booking-handoff.ts");
-const { checkAddress, startHomeBooking } = await import("../src/app/book/home/actions.ts");
+const { checkAddress, confirmTypedAddress, startHomeBooking } = await import("../src/app/book/home/actions.ts");
 const { PRODUCT_IDS, bookingPrices } = await import("../src/lib/live-prices.ts");
 const { blankBooking, PACKAGE_NAMES } = await import("../src/lib/booking-rules.ts");
 const { ORDER_FORMS, orderFormUrl } = await import("../src/lib/order-forms.ts");
@@ -24,7 +24,9 @@ const ADDRESS = { street_number: "500", street_name: "Woodlane St", city: "Littl
 const ITEMS = [{ product_variant_id: "launch-small", quantity: 1 }, { product_variant_id: "staging", quantity: 3 }];
 const LOCKBOX_CODE = "4821";
 const GATE_CODE = "7788";
-const personal = ["Sample", "Client Person", "sample@example.com", "5015550100", "Woodlane", "Little Rock", LOCKBOX_CODE, GATE_CODE];
+const TYPED = { street: "7 Brand New Build Trail", city: "Little Rock", zip: "72223" };
+const TYPED_WARNING = "Address check: not on the map. Typed by the client. Map point is the ZIP center, confirm travel.";
+const personal = ["Sample", "Client Person", "sample@example.com", "5015550100", "Woodlane", "Little Rock", LOCKBOX_CODE, GATE_CODE, TYPED.street, "Lot 14 Ridge Road"];
 function logs(t) {
   const spies = ["info", "warn", "error", "log", "debug", "dir", "table", "trace"].map((method) => t.mock.method(console, method, () => {}));
   return () => {
@@ -88,6 +90,18 @@ test("address and picks still transfer without a customer_data key", async () =>
   const body = JSON.parse(fake.calls[0].init.body);
   assert.equal(Object.hasOwn(body, "customer_data"), false);
   assert.deepEqual(body.address_data, ADDRESS);
+});
+
+test("an empty street number is omitted, with all other address fields kept", async () => {
+  const fake = fakeHandoff();
+  const address = { ...ADDRESS, street_number: "", street_name: "Lot 14 Ridge Road" };
+  await bookingHandoff({ address, items: ITEMS }, fake.fetcher);
+  const sent = JSON.parse(fake.calls[0].init.body).address_data;
+  assert.equal(Object.hasOwn(sent, "street_number"), false);
+  const { street_number, ...expected } = address;
+  assert.equal(street_number, "");
+  assert.deepEqual(sent, expected);
+  assert.equal(address.street_number, "");
 });
 
 for (const [stage, name, failure, expectedCalls] of [
@@ -160,21 +174,21 @@ function fakeAction(t, { allowed = true, geo = census, failStage, failLead = fal
     }
     if (["/v1/customers", "/v1/customer-users"].includes(url.pathname)) return Response.json({ data: allowed ? [] : [{ email: CUSTOMER.email, phone: "5015550199" }] });
     if (url.hostname === "services.leadconnectorhq.com") {
-      if (failLead) throw new Error(CUSTOMER.email);
+      if (failLead) throw new Error(`${CUSTOMER.email} ${TYPED.street}`);
       return Response.json({ contact: { id: "contact-test" } });
     }
     if (url.pathname === "/v1/order-form-sessions") {
-      if (failStage === "session") throw new Error(CUSTOMER.email);
+      if (failStage === "session") throw new Error(`${CUSTOMER.email} ${TYPED.street}`);
       return Response.json({ data: { url: SESSION_URL } });
     }
     if (url.pathname === "/session") return failStage === "open" ? opened(SESSION_URL) : opened();
     if (url.pathname === "/v1/order-items") return Response.json({}, { status: failStage === "items" ? 422 : 201 });
     if (url.pathname === `/v1/orders/${ORDER_ID}`) {
-      if (failStage === "noteRead") throw new Error(`${LOCKBOX_CODE} ${GATE_CODE}`);
+      if (failStage === "noteRead") throw new Error(`${LOCKBOX_CODE} ${GATE_CODE} ${TYPED.street}`);
       return Response.json({ data: { internal_notes: "Office note." } });
     }
     if (url.pathname === `/v1/orders/${ORDER_ID}/notes`) {
-      if (failStage === "noteWrite") throw new Error(`${LOCKBOX_CODE} ${GATE_CODE}`);
+      if (failStage === "noteWrite") throw new Error(`${LOCKBOX_CODE} ${GATE_CODE} ${TYPED.street}`);
       return Response.json({ status: "success" });
     }
     throw new Error("Unexpected fake endpoint");
@@ -394,4 +408,103 @@ test("mergeNotes keeps existing text whole and stays inside the limit", () => {
   assert.ok(long.startsWith("x".repeat(2000) + "\n\ny"));
   assert.equal(mergeNotes("x".repeat(2490), "Home size: 2,000 sq ft"), null);
   assert.equal(mergeNotes("Old", "   "), null);
+});
+
+for (const [name, geo] of [["none", { result: { addressMatches: [] } }], ["down", "down"]]) {
+  test(`checkAddress returns a typed guess when the map result is ${name}`, async (t) => {
+    const checkLogs = logs(t);
+    fakeAction(t, { geo });
+    assert.deepEqual(await checkAddress(" 7 Brand New Build Trail, Little Rock, AR 72223 "), { status: name, guess: TYPED });
+    checkLogs();
+  });
+  test(`a confirmed address reaches handoff with the ZIP center when the map result is ${name}`, async (t) => {
+    const checkLogs = logs(t);
+    const calls = fakeAction(t, { geo });
+    // Recheck the original text only. Typed values belong in request bodies, not URLs.
+    await assert.rejects(startHomeBooking({}, form(booking({ confirmed: TYPED }))), (error) => error.location === FINAL_URL);
+    const session = JSON.parse(calls.find((call) => call.url.pathname.endsWith("order-form-sessions")).init.body);
+    assert.deepEqual(session.address_data, { street_number: "7", street_name: "Brand New Build Trail", city: "Little Rock", state_or_province: "AR",
+      postal_code: "72223", country: "US", latitude: 34.791, longitude: -92.495 });
+    assert.deepEqual(session.customer_data, CUSTOMER);
+    assert.deepEqual(calls.filter((call) => call.url.pathname.endsWith("order-items")).map((call) => JSON.parse(call.init.body)), ITEMS.map((item) => ({ order_id: ORDER_ID, ...item })));
+    const note = JSON.parse(calls.find((call) => call.url.pathname === `/v1/orders/${ORDER_ID}/notes`).init.body).internal_notes;
+    assert.equal(note.split("\n").at(-1), TYPED_WARNING);
+    assert.ok(note.includes(`Lockbox, code ${LOCKBOX_CODE}`));
+    assert.ok(!calls.some((call) => call.url.hostname === "services.leadconnectorhq.com"));
+    for (const call of calls) assert.ok(!decodeURIComponent(call.url.href).includes(TYPED.street));
+    checkCodeRequests(calls);
+    checkLogs();
+  });
+}
+
+test("empty address guesses and typed confirmation need no requests", async (t) => {
+  const calls = fakeAction(t);
+  assert.deepEqual(await checkAddress("  "), { status: "none", guess: { street: "", city: "", zip: "" } });
+  assert.deepEqual(await confirmTypedAddress({ ...TYPED, street: " 7  Brand New Build Trail " }), { ok: true, typed: TYPED });
+  assert.deepEqual(await confirmTypedAddress({ ...TYPED, zip: "99999" }), { ok: false, reason: "zip" });
+  for (const value of [null, {}, { ...TYPED, zip: "7222" }, { ...TYPED, street: "Bad\nStreet" }]) {
+    assert.deepEqual(await confirmTypedAddress(value), { ok: false, reason: "invalid" });
+  }
+  assert.equal(calls.length, 0);
+});
+
+for (const confirmed of [{ ...TYPED, zip: "99999" }, { ...TYPED, city: "" }]) {
+  test(`invalid typed fallback stays on the full form: ${confirmed.zip}/${confirmed.city || "no city"}`, async (t) => {
+    const checkLogs = logs(t);
+    const calls = fakeAction(t, { geo: "down" });
+    assert.deepEqual(await startHomeBooking({}, form(booking({ confirmed }))), {
+      fallbackUrl: orderFormUrl("real-estate"), error: "We couldn't place that address on the map, so your picks can't carry over. You can still book on the full form.",
+    });
+    assert.ok(!calls.some((call) => call.url.pathname.endsWith("order-form-sessions")));
+    checkLogs();
+  });
+}
+
+for (const allowed of [true, false]) test(`typed production notes preserve privacy gate ${allowed} and end with the travel warning`, async (t) => {
+  const checkLogs = logs(t);
+  process.env.VERCEL_ENV = "production";
+  process.env.GHL_API_TOKEN = "booking-test-token";
+  process.env.GHL_LOCATION_ID = "booking-test-location";
+  try {
+    const calls = fakeAction(t, { allowed, geo: "down" });
+    const confirmed = { street: "Lot 14 Ridge Road", city: "Benton", zip: "72019" };
+    await assert.rejects(startHomeBooking({}, form(booking({ confirmed }))), (error) => error.location === FINAL_URL);
+    const session = JSON.parse(calls.find((call) => call.url.pathname.endsWith("order-form-sessions")).init.body);
+    assert.equal(Object.hasOwn(session, "customer_data"), allowed);
+    assert.deepEqual(session.address_data, { street_name: "Lot 14 Ridge Road", city: "Benton", postal_code: "72019", state_or_province: "AR", country: "US",
+      latitude: 34.634, longitude: -92.699 });
+    const orderNote = JSON.parse(calls.find((call) => call.url.pathname === `/v1/orders/${ORDER_ID}/notes`).init.body).internal_notes;
+    assert.equal(orderNote.split("\n").at(-1), TYPED_WARNING);
+    const lead = calls.filter((call) => call.url.hostname === "services.leadconnectorhq.com");
+    assert.equal(lead.length, allowed ? 3 : 0);
+    if (allowed) {
+      const note = JSON.parse(lead[2].init.body).body;
+      assert.equal(note.split("\n").at(-2), "Address: Lot 14 Ridge Road, Benton, AR 72019");
+      assert.equal(note.split("\n").at(-1), TYPED_WARNING);
+    }
+    checkCodeRequests(calls);
+    checkLogs();
+  } finally { process.env.VERCEL_ENV = "preview"; }
+});
+
+test("a late map match wins over the confirmed address and keeps both original notes", async (t) => {
+  const checkLogs = logs(t);
+  process.env.VERCEL_ENV = "production";
+  process.env.GHL_API_TOKEN = "booking-test-token";
+  process.env.GHL_LOCATION_ID = "booking-test-location";
+  try {
+    const calls = fakeAction(t);
+    await assert.rejects(startHomeBooking({}, form(booking({ confirmed: TYPED }))), (error) => error.location === FINAL_URL);
+    const session = JSON.parse(calls.find((call) => call.url.pathname.endsWith("order-form-sessions")).init.body);
+    assert.deepEqual(session.address_data, ADDRESS);
+    const notes = calls.filter((call) => call.url.pathname.endsWith("/notes"));
+    assert.equal(notes.length, 2);
+    for (const note of notes) {
+      assert.ok(!note.init.body.includes(TYPED_WARNING));
+      assert.ok(!note.init.body.includes(TYPED.street));
+    }
+    assert.ok(notes[0].init.body.includes("Address: 500 Woodlane St, Little Rock, AR 72201"));
+    checkCodeRequests(calls);
+    checkLogs();
+  } finally { process.env.VERCEL_ENV = "preview"; }
 });

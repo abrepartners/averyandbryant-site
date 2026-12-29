@@ -1,7 +1,7 @@
 import curated from "../../data/gallery-curated.json";
 import featured from "../../data/featured-homes.json";
 import rank from "../../data/gallery-rank.json";
-import { rankItems } from "@/lib/gallery-browse";
+import { browseItems, rankItems } from "@/lib/gallery-browse";
 import type { GalleryItem } from "@/components/gallery-grid";
 import type { FeaturedHome } from "@/components/featured-homes";
 
@@ -52,7 +52,7 @@ export const GALLERY_VERTICALS: GalleryVertical[] = [
     interest: "airbnb",
     tile: {
       featuredId: "019a0345-4270-72f9-b9ca-3835df1c8b63",
-      alt: "Lake cabin rental among the pines in Mount Ida, Arkansas",
+      alt: "Covered deck of a lake cabin rental among the pines in Mount Ida, Arkansas",
     },
   },
   {
@@ -117,7 +117,7 @@ export function galleryVertical(slug: string): GalleryVertical | undefined {
 }
 
 export function projectsFor(cat: string): GalleryItem[] {
-  return items.filter((i) => i.cat === cat);
+  return browseItems(items.filter((i) => i.cat === cat));
 }
 
 export function featuredFor(cat: string): FeaturedHome[] {

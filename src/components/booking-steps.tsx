@@ -2,14 +2,15 @@
 
 import Image from "next/image";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
-import { checkAddress, startHomeBooking, type HomeBookingState } from "@/app/book/home/actions";
+import { checkAddress, confirmTypedAddress, startHomeBooking, type HomeBookingState } from "@/app/book/home/actions";
 import { DEPOSIT_COPY } from "@/lib/booking-paths";
 import { initialPick, togglePick } from "@/lib/booking-pick";
-import { answerErrors, blankBooking, covers, hasVideo, HEARD_OPTIONS, money, orderLines, PACKAGE_NAMES, pickOption, readBooking, suggestFor, totalCents,
+import { answerErrors, blankBooking, covers, hasVideo, HEARD_OPTIONS, money, orderLines, PACKAGE_NAMES, pickOption, readBooking, suggestFor, switchToSingles, totalCents, travelNote,
   type BookingAnswers, type BookingPrices, type Suggestion } from "@/lib/booking-rules";
 import { tierFor, type SingleService } from "@/lib/size-tiers";
 import { track } from "@/lib/track";
 import { travelEstimate } from "@/lib/travel";
+import { guessAddress, typedDisplay, type TypedAddress } from "@/lib/typed-address";
 
 const STORAGE_KEY = "ab-booking-v1";
 const inputClass = "min-h-11 w-full min-w-0 rounded border border-white/15 bg-card px-3 py-2 text-base text-fg placeholder:text-fg-secondary focus:border-crimson focus:outline-none";
@@ -18,9 +19,14 @@ const buttonClass = "min-h-11 rounded border border-white/20 px-3 py-2 text-sm t
 const initialAction: HomeBookingState = {};
 const packageArt = [
   { src: "/images/services/photos/modern-exterior.jpg", line: "Photos, drone photos and a floor plan" },
-  { src: "/images/services/drone/lakefront-estate-aerial.jpg", line: "Recommended. Adds the 3D tour and a reel" },
+  { src: "/images/services/photos/estate-exterior.jpg", line: "Recommended. Adds the 3D tour and a reel" },
   { src: "/videos/film-modern-villa-pool.jpg", line: "The full campaign, with film and staging" },
 ];
+
+function revealField(field: HTMLElement | null, focus = field) {
+  field?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  focus?.focus({ preventScroll: true });
+}
 
 function Samples({ service }: { service: SingleService }) {
   return <div className="min-w-0 pb-3">
@@ -53,6 +59,10 @@ function Offer({ suggestion, onAdd }: { suggestion: Suggestion | null; onAdd: ()
 }
 
 function TravelLine({ answers }: { answers: BookingAnswers }) {
+  if (answers.confirmed) return <div className="mt-2 space-y-1 text-xs leading-relaxed text-fg-secondary">
+    <p>Using: {typedDisplay(answers.confirmed)}</p>
+    <p>Travel: we&apos;ll confirm it for this address.</p>
+  </div>;
   if (!answers.matched || !answers.addressChecked) return null;
   return <div className="mt-2 space-y-1 text-xs leading-relaxed text-fg-secondary">
     <p>We found: {answers.matched.display}</p>
@@ -66,6 +76,9 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
   const [ready, setReady] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [checking, setChecking] = useState(false);
+  const [addressPanel, setAddressPanel] = useState<"none" | "down" | null>(null);
+  const [typedValues, setTypedValues] = useState<TypedAddress>(() => guessAddress(""));
+  const [typedError, setTypedError] = useState<"invalid" | "zip" | "unavailable" | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [otherAddons, setOtherAddons] = useState(false);
   const [showNote, setShowNote] = useState(false);
@@ -76,12 +89,17 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
   const heading = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const orderButton = useRef<HTMLButtonElement>(null);
+  const typedPanel = useRef<HTMLDivElement>(null);
+  const useTypedButton = useRef<HTMLButtonElement>(null);
+  const focusPanel = useRef(false);
+  const actionError = useRef<HTMLDivElement>(null);
   const seenSuggestions = useRef(new Set<string>());
   const viewedStep = useRef<number | null>(null);
   const busy = pending || checking;
   const sized = Number.isInteger(answers.sqft) && answers.sqft >= 500 && answers.sqft <= 10000;
   const lines = orderLines(answers, prices);
   const total = totalCents(answers, prices);
+  const travel = travelNote(answers, total);
   const validPick = sized && (answers.packageName
     ? Boolean(tierFor(prices.packages.find((p) => p.name === answers.packageName)?.tiers, answers.sqft))
     : answers.picks.length > 0 && answers.picks.every((pick) => pickOption(pick, answers.sqft, prices)));
@@ -95,7 +113,7 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
       if (restored) {
         const match = saved?.matched;
         const address = match?.address;
-        if (saved.addressChecked === true && typeof match?.display === "string" && address &&
+        if (!restored.confirmed && saved.addressChecked === true && typeof match?.display === "string" && address &&
             ["street_number", "street_name", "city", "state_or_province", "postal_code"].every((key) => typeof address[key] === "string") &&
             Number.isFinite(address.latitude) && Number.isFinite(address.longitude) && address.country === "US") {
           restored.addressChecked = true;
@@ -115,6 +133,7 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
           if (!prices.addons[key]) restored[key] = false;
         }
         if (!prices.addons.staging) restored.rooms = 0;
+        if (restored.mode === "singles") Object.assign(restored, switchToSingles(restored, prices));
         if ((restored.step > 1 && !restored.packageName && !restored.picks.length) || restored.sqft < 500 || restored.sqft > 10000) restored.step = 1;
         setAnswers(restored);
         setShowNote(Boolean(restored.note));
@@ -133,11 +152,32 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
 
   useEffect(() => {
     if (!ready || viewedStep.current === answers.step) return;
+    if (viewedStep.current !== null) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      heading.current?.focus({ preventScroll: true });
+    }
     viewedStep.current = answers.step;
-    heading.current?.focus({ preventScroll: true });
-    heading.current?.scrollIntoView({ block: "nearest" });
     track("booking_step_view", { step: answers.step });
   }, [answers.step, ready]);
+
+  useEffect(() => {
+    if (busy) return;
+    const order = answers.step === 2 ? ["addressText", "access", "occupancy", "flexible"] : ["fullName", "email", "phone", "heard"];
+    const key = order.find((field) => errors[field]);
+    if (!key) return;
+    const field = document.getElementById(key);
+    revealField(field, field?.querySelector<HTMLButtonElement>("button") ?? field);
+  }, [errors, answers.step, busy]);
+
+  useEffect(() => {
+    if (!addressPanel || busy || answers.step !== 2 || !focusPanel.current) return;
+    focusPanel.current = false;
+    revealField(typedPanel.current, useTypedButton.current);
+  }, [addressPanel, busy, answers.step]);
+
+  useEffect(() => {
+    if (showActionError && !pending && actionState.error) revealField(actionError.current);
+  }, [actionState, pending, showActionError]);
 
   useEffect(() => {
     if (!ready || !suggestion || seenSuggestions.current.has(suggestion.kind)) return;
@@ -146,6 +186,11 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
   }, [ready, suggestion]);
 
   function update(patch: Partial<BookingAnswers>) {
+    if (patch.addressText !== undefined && patch.addressText !== answers.addressText) {
+      patch = { ...patch, confirmed: undefined, matched: undefined, addressChecked: false };
+      setAddressPanel(null);
+      setTypedError(null);
+    }
     setAnswers((current) => ({ ...current, ...patch }));
     setErrors({});
     setShowActionError(false);
@@ -179,24 +224,55 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
     } else if (id === "staging") update({ rooms: 0 });
     else update({ [id]: false });
   }
-  async function advanceHome() {
+  function openAddressPanel(status: "none" | "down", guess: TypedAddress) {
+    update({ confirmed: undefined, addressChecked: false, matched: undefined });
+    setTypedValues(guess);
+    setTypedError(null);
+    focusPanel.current = true;
+    setAddressPanel(status);
+  }
+  async function acceptTypedAddress() {
     const nextErrors = answerErrors(answers, 2);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     setChecking(true);
+    setTypedError(null);
     try {
-      const result = await checkAddress(answers.addressText);
-      if (result.status === "none") {
-        update({ addressChecked: false, matched: undefined });
-        setErrors({ addressText: "We couldn't find that address. Check the street, city and ZIP." });
-        return;
-      }
-      update({ step: 3, addressChecked: result.status === "match",
-        matched: result.status === "match" ? { address: result.address, display: result.display, miles: result.miles, feeCents: result.feeCents } : undefined });
+      const result = await confirmTypedAddress(typedValues);
+      if (!result.ok) { setTypedError(result.reason); return; }
+      update({ confirmed: result.typed, matched: undefined, addressChecked: false, step: 3 });
+      setAddressPanel(null);
       track("booking_step_done", { step: 2 });
     } catch {
-      update({ step: 3, addressChecked: false, matched: undefined });
+      setTypedError("unavailable");
+    } finally {
+      setChecking(false);
+    }
+  }
+  async function advanceHome() {
+    // With the typed-address panel open, Continue confirms it. It must never re-run the map check and wipe the edits.
+    if (addressPanel) { await acceptTypedAddress(); return; }
+    const nextErrors = answerErrors(answers, 2);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
+    if (answers.confirmed) {
+      update({ step: 3 });
       track("booking_step_done", { step: 2 });
+      return;
+    }
+    setChecking(true);
+    try {
+      const result = await checkAddress(answers.addressText);
+      if (result.status !== "match") {
+        openAddressPanel(result.status, result.guess);
+        return;
+      }
+      setAddressPanel(null);
+      update({ step: 3, confirmed: undefined, addressChecked: true,
+        matched: { address: result.address, display: result.display, miles: result.miles, feeCents: result.feeCents } });
+      track("booking_step_done", { step: 2 });
+    } catch {
+      openAddressPanel("down", guessAddress(answers.addressText));
     } finally {
       setChecking(false);
     }
@@ -269,6 +345,7 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
                     {compact ? <span className="shrink-0 text-sm tabular-nums text-fg">{money(tier.price)}</span> : null}
                   </button>
                   {selected ? <div className="border-t border-white/10 px-3 pt-2">
+                    {pkg.buildsOn ? <p className="mb-2 text-xs text-fg">Everything in {pkg.buildsOn}, plus:</p> : null}
                     <ul className="space-y-1 text-xs text-fg-secondary">{(expanded ? inclusions : inclusions.slice(0, 3)).map((line) => <li key={line}>{line}</li>)}</ul>
                     {inclusions.length > 3 ? <button type="button" aria-expanded={expanded} className={linkClass} onClick={() => setExpanded(!expanded)}>{expanded ? "Show less" : `See all ${inclusions.length}`}</button> : <div className="h-2" />}
                   </div> : null}
@@ -280,7 +357,7 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
                 </> : null}
               </div>;
             })}
-            {!answers.packageName ? <button type="button" className={linkClass} onClick={() => update({ mode: "singles" })}>Just need one or two services?</button> : null}
+            {!answers.packageName ? <button type="button" className={linkClass} onClick={() => update(switchToSingles(answers, prices))}>Just need one or two services?</button> : null}
           </> : <>
             <div className="divide-y divide-white/10 rounded-lg border border-white/10 bg-card px-3">
               {prices.singles.map((service) => {
@@ -310,10 +387,10 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
             <Offer suggestion={suggestion} onAdd={addSuggestion} />
             <button type="button" className={linkClass} onClick={() => update({ mode: "packages", picks: [] })}>See packages instead</button>
           </>}
-        {sized && (prices.addons.twilight || prices.addons.rush) ? <div>
+        {sized && ((answers.mode === "packages" && prices.addons.twilight) || prices.addons.rush) ? <div>
           <button type="button" className={linkClass} aria-expanded={otherAddons} aria-controls="other-addons" onClick={() => setOtherAddons(!otherAddons)}>Other add-ons</button>
           {otherAddons ? <div id="other-addons" className="rounded border border-white/10 bg-card px-3">
-            {(["twilight", "rush"] as const).map((key) => prices.addons[key] ? <label key={key} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+            {(["twilight", "rush"] as const).map((key) => prices.addons[key] && (key !== "twilight" || answers.mode === "packages") ? <label key={key} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
               <input type="checkbox" className="h-4 w-4 accent-crimson" checked={answers[key]} onChange={(e) => update({ [key]: e.target.checked,
                 ...(key === "twilight" && e.target.checked ? { picks: answers.picks.filter((pick) => pick.key !== "twilight") } : {}) })} />
               <span className="flex-1">{key === "twilight" ? "Real twilight shoot" : "Rush delivery, 6 hours"}</span><span>{money(prices.addons[key]!.price)}</span>
@@ -325,12 +402,44 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
           <label htmlFor="addressText" className="mb-1 block text-sm">Address</label>
           <input id="addressText" value={answers.addressText} maxLength={200} placeholder="Street, city and ZIP" autoComplete="street-address"
             className={inputClass} aria-invalid={Boolean(errors.addressText)} aria-describedby={`address-hint${errors.addressText ? " addressText-error" : ""}`}
-            onChange={(e) => update({ addressText: e.target.value, addressChecked: false, matched: undefined })} />
+            onChange={(e) => update({ addressText: e.target.value })} />
           {errorFor("addressText")}
+          {addressPanel ? <div ref={typedPanel} className="mt-2 space-y-3 rounded border border-white/20 bg-card p-3">
+            <p role="alert" className="text-sm leading-relaxed">{addressPanel === "none"
+              ? "We couldn't find that address on the map. New builds are often not there yet. Check it, then use it as typed."
+              : "We couldn't check that address on the map right now. Check it, then use it as typed."}</p>
+            <div>
+              <label htmlFor="typedStreet" className="mb-1 block text-sm">Street address</label>
+              <input id="typedStreet" className={inputClass} value={typedValues.street} maxLength={120} autoComplete="street-address"
+                onChange={(e) => { setTypedValues({ ...typedValues, street: e.target.value }); setTypedError(null); }} />
+            </div>
+            <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
+              <div>
+                <label htmlFor="typedCity" className="mb-1 block text-sm">City</label>
+                <input id="typedCity" className={inputClass} value={typedValues.city} maxLength={60} autoComplete="address-level2"
+                  onChange={(e) => { setTypedValues({ ...typedValues, city: e.target.value }); setTypedError(null); }} />
+              </div>
+              <div>
+                <label htmlFor="typedZip" className="mb-1 block text-sm">ZIP</label>
+                <input id="typedZip" className={inputClass} value={typedValues.zip} inputMode="numeric" maxLength={5} autoComplete="postal-code"
+                  onChange={(e) => { setTypedValues({ ...typedValues, zip: e.target.value }); setTypedError(null); }} />
+              </div>
+            </div>
+            {typedError ? <p role="alert" className="text-sm text-red-300">
+              {typedError === "invalid" ? "Enter the street, city and a 5 digit ZIP." : typedError === "zip"
+                ? <>We can&apos;t book that ZIP online. Call <a href="tel:+15015022925" className="underline">(501) 502-2925</a> and we&apos;ll book it with you.</>
+                : <>We couldn&apos;t confirm that address right now. Try again or call <a href="tel:+15015022925" className="underline">(501) 502-2925</a>.</>}
+            </p> : null}
+            <button ref={useTypedButton} type="button" className={buttonClass} onClick={() => void acceptTypedAddress()}>Use this address</button>
+          </div> : null}
+          {!addressPanel && answers.confirmed ? <>
+            <TravelLine answers={answers} />
+            <button type="button" className={`${linkClass} text-xs`} onClick={() => openAddressPanel("none", answers.confirmed!)}>Change</button>
+          </> : null}
           <p id="address-hint" className="mt-1 text-xs leading-relaxed text-fg-secondary">Travel is free within 30 miles of our Little Rock office. Past that, the fee shows here.</p>
-          <TravelLine answers={answers} />
+          {!answers.confirmed ? <TravelLine answers={answers} /> : null}
         </div>
-        <fieldset aria-describedby={errors.access ? "access-error" : undefined}>
+        <fieldset id="access" aria-describedby={errors.access ? "access-error" : undefined}>
           <legend className="mb-2 text-sm">How do we get in?</legend>
           <div className="grid grid-cols-3 gap-2">{(["Lockbox", "Door code", "Someone meets us"] as const).map((access) => <button type="button" key={access}
             aria-pressed={answers.access === access} onClick={() => update({ access, ...(answers.access !== access ? { accessDetail: "" } : {}) })} className={`${buttonClass} ${answers.access === access ? "border-crimson bg-crimson/10" : ""}`}>{access}</button>)}</div>
@@ -353,7 +462,7 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
               autoComplete="off" autoCapitalize="off" spellCheck={false} inputMode="text" onChange={(e) => update({ gateCode: e.target.value })} />
           </div> : null}
         </div>
-        <fieldset aria-describedby={errors.occupancy ? "occupancy-error" : undefined}>
+        <fieldset id="occupancy" aria-describedby={errors.occupancy ? "occupancy-error" : undefined}>
           <legend className="mb-2 text-sm">Is the home lived in or empty?</legend>
           <div className="grid grid-cols-2 gap-2">{(["Lived in", "Empty"] as const).map((occupancy) => <button key={occupancy} type="button" aria-pressed={answers.occupancy === occupancy}
             onClick={() => update({ occupancy })} className={`${buttonClass} ${answers.occupancy === occupancy ? "border-crimson bg-crimson/10" : ""}`}>{occupancy}</button>)}</div>
@@ -362,7 +471,7 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
         {answers.occupancy === "Empty" ? <>
           {covers(answers.packageName, "staging") ? <p className="text-xs text-fg-secondary">3 staged rooms are already in your package.</p> : <Offer suggestion={suggestion} onAdd={addSuggestion} />}
         </> : null}
-        <fieldset aria-invalid={Boolean(errors.flexible)} aria-describedby={`flexible-hint${errors.flexible ? " flexible-error" : ""}`}>
+        <fieldset id="flexible" aria-invalid={Boolean(errors.flexible)} aria-describedby={`flexible-hint${errors.flexible ? " flexible-error" : ""}`}>
           <legend className="mb-2 text-sm">Can the time move if we need it to?</legend>
           <div className="grid grid-cols-2 gap-2">{(["Yes", "No"] as const).map((flexible) => <button key={flexible} type="button" aria-pressed={answers.flexible === flexible}
             onClick={() => update({ flexible: answers.flexible === flexible ? "" : flexible })} className={`${buttonClass} ${answers.flexible === flexible ? "border-crimson bg-crimson/10" : ""}`}>{flexible}</button>)}</div>
@@ -403,8 +512,8 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
           <label htmlFor="referral" className="mb-1 block text-sm">Who can we thank?</label>
           <input id="referral" className={inputClass} maxLength={100} value={answers.referral} placeholder="Name, so we can thank them" onChange={(e) => update({ referral: e.target.value })} />
         </div> : null}
-        <p className="rounded border border-white/10 bg-card p-3 text-sm leading-relaxed text-fg-secondary">Half is due when you book: {money(total / 2)} plus tax. The rest is due before downloads.</p>
-        {showActionError && !pending && actionState.error ? <div role="alert" className="space-y-2 text-sm text-red-300">
+        <p className="rounded border border-white/10 bg-card p-3 text-sm leading-relaxed text-fg-secondary">{travel?.deposit ?? `Half is due when you book: ${money(total / 2)} plus tax. The rest is due before downloads.`}</p>
+        {showActionError && !pending && actionState.error ? <div ref={actionError} tabIndex={-1} role="alert" className="space-y-2 text-sm text-red-300">
           <p>{actionState.error}</p>
           {actionState.fallbackUrl ? <a href={actionState.fallbackUrl} className={`${buttonClass} inline-flex items-center`}>Open the booking form</a> : null}
         </div> : null}
@@ -413,6 +522,7 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#111111] px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:static md:mt-6 md:rounded-lg md:border md:p-3">
       <div className="mx-auto flex max-w-[640px] items-center justify-between gap-3">
         <div className="min-w-0"><p className="text-lg tabular-nums text-fg">{money(total)} <span className="text-[10px] text-fg-secondary">before tax</span></p>
+          {travel?.bar ? <p className="whitespace-nowrap text-[10px] text-fg-secondary">{travel.bar}</p> : null}
           <button ref={orderButton} type="button" className={`${linkClass} text-xs`} disabled={!ready} onClick={() => dialog.current?.showModal()}>See order</button>
         </div>
         <button type="submit" disabled={!ready || busy || !validPick} className="min-h-12 max-w-[58%] rounded bg-crimson px-5 py-3 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50">
@@ -430,8 +540,8 @@ export function BookingSteps({ prices, initialPackage }: { prices: BookingPrices
             {line.removable ? <button type="button" disabled={busy} className={linkClass} aria-label={`Remove ${line.label}`} onClick={() => removeLine(line.id)}>Remove</button> : null}
           </div>
         </li>)}</ul>
-        {answers.addressChecked && answers.matched ? <p className="flex justify-between gap-3 border-t border-white/10 py-3 text-sm text-fg-secondary"><span>Travel (estimate, added when you pick a time)</span><span>{money(answers.matched.feeCents)}</span></p> : null}
         <p className="flex justify-between gap-3 border-t border-white/10 pt-3"><span>Total before tax</span><span className="tabular-nums">{money(total)}</span></p>
+        {travel ? <p className="mt-1 text-xs text-fg-secondary">{travel.order}</p> : null}
         <p className="mt-2 text-sm text-fg-secondary">For a {answers.sqft.toLocaleString("en-US")} sq ft home.</p>
         <p className="mt-3 text-sm text-fg-secondary">{DEPOSIT_COPY}</p>
       </div>

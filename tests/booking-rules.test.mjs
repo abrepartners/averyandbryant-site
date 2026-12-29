@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
-import { answerErrors, blankBooking, COVERAGE, coverageKey, hasVideo, HEARD_OPTIONS, money, noteLines, orderLines, PACKAGE_NAMES, readBooking, resolveOrderItems, suggestFor, totalCents } from "../src/lib/booking-rules.ts";
+import { guessAddress } from "../src/lib/typed-address.ts";
+import { answerErrors, blankBooking, COVERAGE, coverageKey, hasVideo, HEARD_OPTIONS, money, noteLines, orderLines, packageBuildsOn, PACKAGE_NAMES, readBooking, resolveOrderItems, suggestFor, switchToSingles, totalCents, travelNote } from "../src/lib/booking-rules.ts";
 const [launch, domination, takeover] = PACKAGE_NAMES;
 const tiers = (prefix, base) => [
   { min: 0, max: 3500, price: base, variantId: `${prefix}-small` },
@@ -299,13 +300,278 @@ test("client storage omits both code fields and restores old tabs with blanks", 
 
 test("tracking calls keep only step, suggestion kind and handoff status", () => {
   const events = [];
-  const answers = state({ step: 3, accessDetail: "4821", gateCode: "7788", music: "Acoustic", heard: "Other", referral: "Agent Sample" });
+  const confirmed = { street: "7 Brand New Build Trail", city: "Little Rock", zip: "72223" };
+  const answers = state({ step: 3, accessDetail: "4821", gateCode: "7788", music: "Acoustic", heard: "Other", referral: "Agent Sample", confirmed });
   for (const call of componentCalls("track")) runInNewContext(call, {
-    answers, suggestion: { kind: "video" }, track: (event, params) => events.push([event, JSON.parse(JSON.stringify(params))]),
+    answers, typedValues: confirmed, result: { ok: true, typed: confirmed }, suggestion: { kind: "video" }, track: (event, params) => events.push([event, JSON.parse(JSON.stringify(params))]),
   });
   assert.deepEqual(events, [
     ["booking_step_view", { step: 3 }], ["booking_suggestion_shown", { kind: "video" }], ["booking_suggestion_added", { kind: "video" }],
-    ["booking_step_done", { step: 2 }], ["booking_step_done", { step: 2 }], ["booking_step_done", { step: 1 }],
+    ["booking_step_done", { step: 2 }], ["booking_step_done", { step: 2 }], ["booking_step_done", { step: 2 }], ["booking_step_done", { step: 1 }],
     ["booking_step_done", { step: 3 }], ["booking_handoff", { result: "start" }],
   ]);
+  assert.ok(!JSON.stringify(events).includes(confirmed.street));
+  assert.deepEqual(componentCalls("console.error"), []);
+});
+
+test("confirmed addresses round-trip only when valid", () => {
+  const confirmed = { street: "7 Brand New Build Trail", city: "Little Rock", zip: "72223" };
+  const answers = state({ confirmed });
+  assert.deepEqual(readBooking(JSON.parse(JSON.stringify(answers))), answers);
+  assert.equal(blankBooking().confirmed, undefined);
+  for (const value of [null, {}, { ...confirmed, city: "" }, { ...confirmed, street: "Bad\nStreet" }, { ...confirmed, zip: "7222" }]) {
+    assert.equal(readBooking(state({ confirmed: value })).confirmed, undefined);
+  }
+});
+
+test("typed note flag adds only the required last line to either note block", () => {
+  const answers = state({ occupancy: "Empty", access: "Lockbox", accessDetail: "4821", gateCode: "7788", flexible: "Yes", heard: "Google" });
+  const warning = "Address check: not on the map. Typed by the client. Map point is the ZIP center, confirm travel.";
+  for (const codes of [true, false]) {
+    const original = noteLines(answers, { codes });
+    assert.equal(noteLines(answers, { codes, typedAddress: false }).join("\n"), original.join("\n"));
+    assert.equal(noteLines(answers, { codes, typedAddress: true }).join("\n"), [...original, warning].join("\n"));
+  }
+});
+
+test("travel wording separates travel from the total and explains the deposit", () => {
+  const matched = (feeCents) => state({ addressChecked: true, matched: { feeCents } });
+  assert.deepEqual(travelNote(matched(9500), 44500), {
+    order: "Plus about $95 travel, added when you pick a time.", bar: "plus about $95 travel",
+    deposit: "Half is due when you book: $222.50 plus tax and half of the travel fee (about $47.50). The rest is due before downloads.",
+  });
+  assert.deepEqual(travelNote(matched(0), 44500), { order: "Travel is free for this address.", bar: null,
+    deposit: "Half is due when you book: $222.50 plus tax. The rest is due before downloads." });
+  assert.deepEqual(travelNote(state({ confirmed: { street: "7 Brand New Build Trail", city: "Little Rock", zip: "72223" } }), 44500), {
+    order: "Plus travel. We'll confirm it for this address.", bar: "plus travel, we'll confirm",
+    deposit: "Half is due when you book: $222.50 plus tax and half of any travel fee. The rest is due before downloads.",
+  });
+  assert.equal(travelNote(state(), 44500), null);
+  assert.equal(travelNote({ ...matched(9500), addressChecked: false }, 44500), null);
+});
+
+test("switching to singles moves twilight to its service when available", () => {
+  const twilight = { key: "twilight", label: "Real Twilight Shoot", tiers: tiers("twilight", 12000), options: [] };
+  const catalog = { ...prices, singles: [...prices.singles, twilight] };
+  const answers = state({ twilight: true, rush: true, picks: [{ key: "photos", option: "25 photos" }] });
+  const before = structuredClone(answers);
+  const switched = switchToSingles(answers, catalog);
+  assert.deepEqual(switched, { ...answers, mode: "singles", twilight: false, picks: [...answers.picks, { key: "twilight", option: "" }] });
+  assert.deepEqual(answers, before);
+  assert.deepEqual(orderLines(switched, catalog).map((line) => line.id), ["single:photos", "single:twilight", "rush"]);
+  assert.deepEqual(switchToSingles(switched, catalog), switched);
+  assert.deepEqual(switchToSingles({ ...switched, twilight: true }, catalog), switched);
+  assert.equal(orderLines({ ...switched, twilight: true }, catalog).filter((line) => /twilight/.test(line.id)).length, 1);
+  assert.equal(resolveOrderItems({ ...switched, twilight: true }, catalog).filter((item) => item.product_variant_id === "twilight-small").length, 1);
+  for (const unavailable of [prices, { ...prices, singles: [{ ...twilight, tiers: [{ min: 0, max: 1000, price: 12000, variantId: "small" }] }] }]) {
+    assert.deepEqual(switchToSingles(answers, unavailable), { ...answers, mode: "singles", twilight: false });
+  }
+  const flat = { ...prices, singles: [{ ...twilight, tiers: null, options: [option("Twilight", 12000)] }] };
+  assert.deepEqual(switchToSingles(state({ twilight: true }), flat).picks, [{ key: "twilight", option: "Twilight" }]);
+  assert.deepEqual(switchToSingles(state(), flat).picks, []);
+  assert.ok(orderLines(state({ packageName: launch, twilight: true }), catalog).some((line) => line.id === "twilight"));
+});
+
+test("package ancestry comes only from exact value item labels for booking packages", () => {
+  const pricing = { packages: [
+    { name: launch, valueItems: [{ label: "Photos" }] },
+    { name: domination, valueItems: [{ label: `Everything in ${launch}` }] },
+    { name: takeover, valueItems: [{ label: "Other value" }, { label: `Everything in ${domination}` }] },
+    { name: "Unrelated", valueItems: [{ label: "Everything in Some other package" }] },
+  ] };
+  assert.equal(packageBuildsOn(launch, pricing), undefined);
+  assert.equal(packageBuildsOn(domination, pricing), launch);
+  assert.equal(packageBuildsOn(takeover, pricing), domination);
+  assert.equal(packageBuildsOn("Unrelated", pricing), undefined);
+  assert.equal(packageBuildsOn("Missing", pricing), undefined);
+  for (const label of [`Everything in ${launch} `, `Includes Everything in ${launch}`, `everything in ${launch}`]) {
+    assert.equal(packageBuildsOn(domination, { packages: [{ name: domination, valueItems: [{ label }] }] }), undefined);
+  }
+});
+
+function componentNode(predicate) {
+  let found;
+  function visit(node) {
+    if (predicate(node)) found = node;
+    ts.forEachChild(node, visit);
+  }
+  visit(componentSource);
+  assert.ok(found);
+  return found;
+}
+function componentFunction(name, context) {
+  const node = componentNode((node) => ts.isFunctionDeclaration(node) && node.name?.text === name);
+  const code = ts.transpileModule(`(${node.getText(componentSource)})`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+  return runInNewContext(code, context);
+}
+function componentEffect(marker, context) {
+  const node = componentNode((node) => ts.isCallExpression(node) && node.expression.getText(componentSource) === "useEffect" && node.arguments[0].getText(componentSource).includes(marker));
+  const code = ts.transpileModule(`(${node.arguments[0].getText(componentSource)})`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+  runInNewContext(code, context)();
+}
+const plain = (value) => JSON.parse(JSON.stringify(value));
+const homeAnswers = () => state({ step: 2, addressText: "7 Brand New Build Trail, Little Rock, AR 72223", access: "Lockbox", occupancy: "Empty", flexible: "Yes" });
+
+test("Continue stays on Home for map misses and thrown actions, and skips the check after confirmation", async () => {
+  const typed = guessAddress(homeAnswers().addressText);
+  for (const status of ["none", "down", "throw", "match", "confirmed", "invalid"]) {
+    let answers = { ...homeAnswers(), ...(status === "confirmed" ? { confirmed: typed } : {}), ...(status === "invalid" ? { access: "" } : {}) };
+    const panels = [], events = [], checks = [], errors = [];
+    let checking = false;
+    const advance = componentFunction("advanceHome", {
+      answers, answerErrors, guessAddress, addressPanel: null, acceptTypedAddress: async () => assert.fail("panel is closed"),
+      setErrors: (value) => errors.push(value), setChecking: (value) => { checking = value; },
+      update: (patch) => { answers = { ...answers, ...patch }; }, setAddressPanel: () => {},
+      openAddressPanel: (status, guess) => panels.push([status, guess]),
+      track: (name, params) => events.push([name, plain(params)]),
+      checkAddress: async (text) => {
+        checks.push(text);
+        if (status === "throw") throw new Error("Fake map outage");
+        return status === "match" ? { status, address: {}, display: "Mapped address", miles: 31, feeCents: 3500 } : { status, guess: typed };
+      },
+    });
+    await advance();
+    assert.equal(checking, false);
+    if (["none", "down", "throw"].includes(status)) {
+      assert.equal(answers.step, 2);
+      assert.deepEqual(plain(panels), [[status === "throw" ? "down" : status, typed]]);
+      assert.deepEqual(events, []);
+    } else if (status === "invalid") {
+      assert.equal(answers.step, 2);
+      assert.equal(errors[0].access, "Pick one. You can change it later.");
+      assert.deepEqual(events, []);
+    } else {
+      assert.equal(answers.step, 3);
+      assert.deepEqual(events, [["booking_step_done", { step: 2 }]]);
+      if (status === "match") assert.equal(answers.matched.display, "Mapped address");
+    }
+    assert.equal(checks.length, ["confirmed", "invalid"].includes(status) ? 0 : 1);
+  }
+});
+
+test("Continue confirms the typed address when its panel is open, with no second map check", async () => {
+  let accepted = 0, checks = 0;
+  const advance = componentFunction("advanceHome", {
+    answers: homeAnswers(), answerErrors, guessAddress, addressPanel: "none",
+    acceptTypedAddress: async () => { accepted += 1; },
+    setErrors: () => {}, setChecking: () => {}, update: () => assert.fail("no direct update"), setAddressPanel: () => {},
+    openAddressPanel: () => assert.fail("panel must not reset"), track: () => assert.fail("no tracking here"),
+    checkAddress: async () => { checks += 1; return { status: "none", guess: guessAddress("") }; },
+  });
+  await advance();
+  assert.equal(accepted, 1);
+  assert.equal(checks, 0);
+});
+
+test("typed confirmation advances only on success and never tracks its fields", async () => {
+  const typed = guessAddress(homeAnswers().addressText);
+  for (const outcome of ["ok", "invalid", "zip", "throw"]) {
+    let answers = homeAnswers();
+    let checking = false, error = null, panel = "none";
+    const events = [];
+    const accept = componentFunction("acceptTypedAddress", {
+      answers, answerErrors, typedValues: typed, setErrors: () => {},
+      setChecking: (value) => { checking = value; }, setTypedError: (value) => { error = value; },
+      setAddressPanel: (value) => { panel = value; }, update: (patch) => { answers = { ...answers, ...patch }; },
+      track: (name, params) => events.push([name, plain(params)]),
+      confirmTypedAddress: async (value) => {
+        assert.deepEqual(value, typed);
+        if (outcome === "throw") throw new Error("Fake confirmation outage");
+        return outcome === "ok" ? { ok: true, typed } : { ok: false, reason: outcome };
+      },
+    });
+    await accept();
+    assert.equal(checking, false);
+    if (outcome === "ok") {
+      assert.equal(answers.step, 3);
+      assert.deepEqual(answers.confirmed, typed);
+      assert.equal(answers.matched, undefined);
+      assert.equal(answers.addressChecked, false);
+      assert.equal(panel, null);
+      assert.deepEqual(events, [["booking_step_done", { step: 2 }]]);
+    } else {
+      assert.equal(answers.step, 2);
+      assert.equal(error, outcome === "throw" ? "unavailable" : outcome);
+      assert.deepEqual(events, []);
+    }
+  }
+});
+
+test("editing the address clears saved confirmation, match, check and panel", () => {
+  let answers = { ...homeAnswers(), confirmed: guessAddress(homeAnswers().addressText), matched: { display: "Old address" }, addressChecked: true };
+  let panel = "none", typedError = "zip";
+  componentFunction("update", {
+    answers, setAnswers: (change) => { answers = change(answers); },
+    setErrors: () => {}, setShowActionError: () => {},
+    setAddressPanel: (value) => { panel = value; }, setTypedError: (value) => { typedError = value; },
+  })({ addressText: "A changed street" });
+  assert.equal(answers.addressText, "A changed street");
+  assert.equal(answers.confirmed, undefined);
+  assert.equal(answers.matched, undefined);
+  assert.equal(answers.addressChecked, false);
+  assert.equal(panel, null);
+  assert.equal(typedError, null);
+});
+
+test("step changes scroll to the page top before heading focus, with no scroll on first render", () => {
+  const calls = [], events = [];
+  const context = { ready: true, answers: { step: 1 }, viewedStep: { current: null },
+    window: { scrollTo: (options) => calls.push(["scroll", plain(options)]) },
+    heading: { current: { focus: (options) => calls.push(["focus", plain(options)]) } },
+    track: (name, params) => events.push([name, plain(params)]),
+  };
+  componentEffect("window.scrollTo", context);
+  assert.deepEqual(calls, []);
+  for (const step of [2, 3, 2]) {
+    context.answers.step = step;
+    componentEffect("window.scrollTo", context);
+    assert.deepEqual(calls.splice(0), [["scroll", { top: 0, behavior: "auto" }], ["focus", { preventScroll: true }]]);
+    componentEffect("window.scrollTo", context);
+    assert.deepEqual(calls, []);
+  }
+  context.viewedStep.current = null;
+  context.answers.step = 3;
+  componentEffect("window.scrollTo", context);
+  assert.deepEqual(calls, []);
+  assert.equal(events.length, 5);
+});
+
+test("failed Continue focuses fields in the required order, using the first group button", () => {
+  for (const [step, keys] of [[2, ["addressText", "access", "occupancy", "flexible"]], [3, ["fullName", "email", "phone", "heard"]]]) {
+    for (let i = 0; i < keys.length; i++) {
+      const calls = [];
+      const button = { name: "first button" };
+      const group = ["access", "occupancy", "flexible"].includes(keys[i]);
+      const field = { querySelector: (selector) => { assert.equal(selector, "button"); return group ? button : null; } };
+      componentEffect("const order =", { busy: false, answers: { step }, errors: Object.fromEntries(keys.slice(i).map((key) => [key, "Required"])),
+        document: { getElementById: (key) => { assert.equal(key, keys[i]); return field; } }, revealField: (...args) => calls.push(args),
+      });
+      assert.deepEqual(calls, [[field, group ? button : field]]);
+    }
+  }
+});
+
+test("field scrolling centers errors and honors reduced motion without focus scrolling", () => {
+  for (const reduced of [true, false]) {
+    const calls = [];
+    const field = { scrollIntoView: (options) => calls.push(["scroll", plain(options)]), focus: (options) => calls.push(["focus", plain(options)]) };
+    componentFunction("revealField", { window: { matchMedia: (query) => {
+      assert.equal(query, "(prefers-reduced-motion: reduce)"); return { matches: reduced };
+    } } })(field);
+    assert.deepEqual(calls, [["scroll", { block: "center", behavior: reduced ? "instant" : "smooth" }], ["focus", { preventScroll: true }]]);
+  }
+});
+
+test("the address panel scrolls and focuses its confirmation button after checking ends", () => {
+  const calls = [];
+  const context = { addressPanel: "none", busy: true, answers: { step: 2 }, focusPanel: { current: true },
+    typedPanel: { current: { name: "panel" } }, useTypedButton: { current: { name: "Use this address" } }, revealField: (...args) => calls.push(args),
+  };
+  componentEffect("focusPanel.current = false", context);
+  assert.deepEqual(calls, []);
+  context.busy = false;
+  componentEffect("focusPanel.current = false", context);
+  assert.deepEqual(calls, [[context.typedPanel.current, context.useTypedButton.current]]);
+  componentEffect("focusPanel.current = false", context);
+  assert.equal(calls.length, 1);
 });

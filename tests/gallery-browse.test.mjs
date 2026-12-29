@@ -165,3 +165,22 @@ test("gallery rank file matches the gallery data and leaves every category popul
   }
   assert.ok((rank.scores[shown[0].id] ?? 3) >= (rank.scores[shown[shown.length - 1].id] ?? 3));
 });
+
+test("each vertical gallery has one tile per normalized street and city in the real data", () => {
+  const source = JSON.parse(readFileSync(new URL("../data/gallery-curated.json", import.meta.url), "utf8"));
+  const rank = JSON.parse(readFileSync(new URL("../data/gallery-rank.json", import.meta.url), "utf8"));
+  const items = rankItems(source, rank);
+  for (const cat of new Set(items.map((item) => item.cat))) {
+    const homes = new Set();
+    const category = browseItems(items.filter((i) => i.cat === cat));
+    assert.ok(category.length > 0, cat);
+    for (const entry of category) {
+      const street = normalizeStreet(entry.street);
+      if (!street) continue;
+      const city = entry.city.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().replace(/\s+/g, " ");
+      const home = JSON.stringify([street, city]);
+      assert.equal(homes.has(home), false, `Duplicate home in ${cat}: ${entry.id}`);
+      homes.add(home);
+    }
+  }
+});

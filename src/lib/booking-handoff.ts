@@ -62,7 +62,7 @@ export async function bookingHandoff(input: HandoffInput, fetcher: typeof fetch 
     const headers = { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json" };
     const session = await fetcher(`${api}/order-form-sessions`, {
       method: "POST", headers, cache: "no-store", signal: AbortSignal.timeout(10000),
-      body: JSON.stringify({ order_form_id: ORDER_FORMS["real-estate"], address_data: input.address,
+      body: JSON.stringify({ order_form_id: ORDER_FORMS["real-estate"], address_data: { ...input.address, street_number: input.address.street_number || undefined },
         ...(input.customer ? { customer_data: input.customer } : {}) }),
     });
     status = session.status;
