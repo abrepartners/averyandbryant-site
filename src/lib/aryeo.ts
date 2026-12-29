@@ -1,5 +1,6 @@
 import "server-only";
 import { ORDER_FORMS, type Vertical } from "@/lib/order-forms";
+import { decide, last10, normalizeEmail } from "./prefill-gate";
 
 const API_BASE_URL =
   process.env.ARYEO_API_BASE_URL ?? "https://api.aryeo.com/v1";
@@ -49,6 +50,52 @@ function compact<T extends object>(obj: T): Partial<T> {
     }
   }
   return out;
+}
+
+export async function shouldPrefill(
+  customer: CustomerInput,
+  fetcher: typeof fetch = fetch,
+): Promise<boolean> {
+  try {
+    if (!last10(customer.phone)) {
+      console.info("[prefill]", "short-phone");
+      return false;
+    }
+    const apiKey = process.env.ARYEO_API_KEY;
+    if (!apiKey) throw new Error("lookup-failed");
+
+    const email = normalizeEmail(customer.email);
+    async function lookup(endpoint: string, filter: string): Promise<unknown> {
+      const url = new URL(`${API_BASE_URL}/${endpoint}`);
+      url.search = new URLSearchParams({
+        [filter]: email,
+        per_page: "100",
+      }).toString();
+      const res = await fetcher(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(4000),
+      });
+      if (!res.ok) throw new Error("lookup-failed");
+      return res.json();
+    }
+
+    const [customers, members] = await Promise.all([
+      lookup("customers", "filter[email]"),
+      lookup("customer-users", "filter[search]"),
+    ]);
+    const decision = decide(customer, customers, members);
+    console.info("[prefill]", decision.reason);
+    return decision.allow;
+  } catch {
+    console.info("[prefill]", "lookup-failed");
+    return false;
+  }
 }
 
 export async function createOrderFormSession({
